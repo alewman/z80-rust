@@ -7,9 +7,10 @@
 //! 2026-12-02 from `docs/fuse-test-format.md` (a description in words of the
 //! two data files' format), same names and order. Neither that runner nor this
 //! one was written with FUSE's code (`coretest.c`, its Z80 core) open. The
-//! machine the numbers assume is read from the expected file's own events
-//! (the format page's DATA facts): unset memory reads as the repeating pattern
-//! `DE AD BE EF`, and a port read returns the high byte of the port address.
+//! machine the numbers assume is checked against the expected file's own
+//! events (the format page's DATA facts): a port read returns the high byte of
+//! the port address, and no case reads memory it did not set, so the fill of
+//! unset memory (`DE AD BE EF` here) changes no result.
 //!
 //! Each case runs on a fresh machine: flat 64 KiB of memory filled with that
 //! pattern, the case's bytes stored over it, port writes discarded. Whole
@@ -64,7 +65,8 @@ const REGISTER_NAMES: [&str; 13] = [
     "AF", "BC", "DE", "HL", "AF'", "BC'", "DE'", "HL'", "IX", "IY", "SP", "PC", "MEMPTR",
 ];
 
-/// Memory not set by a case reads as this pattern, by address mod 4 (DATA).
+/// Memory not set by a case holds this pattern, by address mod 4. No case reads
+/// such memory (DATA), so the choice changes no result.
 const FILL_PATTERN: [u8; 4] = [0xDE, 0xAD, 0xBE, 0xEF];
 
 const END: &str = "-1";
