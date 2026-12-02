@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! DD/FD index-prefix dispatcher.
 //!
 //! Transcribed from `z80_python/_index_dispatch.py`. A DD or FD prefix is its

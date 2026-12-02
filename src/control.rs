@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Jump, call, return, restart, exchange, and CPU-control (NOP/HALT/DI/EI/IM) group.
 //!
 //! Transcribed from `z80_python/_control.py`.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! The opt-in CMOS OUT (C),0 (z80-python 80f88a4): ED 71 drives 0 on NMOS
 //! parts, the default the oracles check, and 0xFF when the host sets
 //! `cmos_out_c_zero`. No manifest can carry the flag, so it is tested here.

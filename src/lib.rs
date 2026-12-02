@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! A Rust Z80 instruction core transcribed from `z80-python`.
 //!
 //! The module layout mirrors the reference so the two can be read side by

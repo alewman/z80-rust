@@ -21,15 +21,15 @@ Pinned oracles, as `docs/conformance.md` in z80-python requires:
 | --- | --- |
 | z80-python (reference core and conformance kit) | main at commit `b59c80b`, which was `b62891b` before z80-python's history rewrite (after 0.4.0: the EI delay fix, RESET clearing I and R, the opt-in CMOS `OUT (C),0`, and the access-timing table; the commit megadrive-python pins). Earlier pins: `cab1598`, `530cad3` (now `73dd7ab`, `6c8d0db`) |
 | Trace schema | version 1 |
+| SingleStepTests/z80 corpus | revision `ebe1875d48f374bcfd4b505d8eb8ee751568b5f7` |
+| raxoft/z80test | release 1.2a |
+| FUSE Z80 core tests | release 1.6.0 (`fuse-1.6.0.tar.gz`, SHA-256 `3a8fedf2…047096`) |
 
 **History rewrite (2026-11-19).** z80-python's history was rewritten to drop GPL test
 data and a document that named the author; this repository's was rewritten for the
 author name only. Every hash changed and no tree did, so every result below still
 holds. Hashes in this README and in `docs/` written before then are the old ones:
 z80-python `b62891b` is now `b59c80b`.
-| SingleStepTests/z80 corpus | revision `ebe1875d48f374bcfd4b505d8eb8ee751568b5f7` |
-| raxoft/z80test | release 1.2a |
-| FUSE Z80 core tests | release 1.6.0 (`fuse-1.6.0.tar.gz`, SHA-256 `3a8fedf2…047096`) |
 
 Ladder status at this commit, each rung reproduced with the script named
 (`scripts/`) on Linux x86_64 with rustc 1.93.1, CPython 3.14.4 and PyPy
@@ -42,7 +42,7 @@ Ladder status at this commit, each rung reproduced with the script named
 | 3 | ZEXALL and ZEXDOC diffed in lockstep against the reference (`cpm-minimal`), 116 segments of 50,000,000 records each | `zexall: every segment identical` and `zexdoc: every segment identical`: 5,764,169,474 records and 46,734,975,782 T-states each, stopped on `cpm_exit`. At `b62891b`: 6 h 55 min and 7 h 30 min wall with 30 PyPy processes (at `cab1598`: 6 h 58 min and 6 h 43 min; at `530cad3`: 6 h 55 min and 7 h 11 min) | `rung3.sh` |
 | 4 | z80test natively: `z80full`, `z80ccf`, `z80memptr` | all three `Result: all tests passed.` | `rung4.sh` |
 | 5 | The ten interrupt scenarios of `validation/interrupt_crosscheck.py` as manifests with events (now shipped upstream in `examples/conformance/interrupts/`), plus three for the behaviour `b62891b` changed: `ei-ei-rearms-delay`, `ei-di-leaves-delay-zero`, `reset-clears-i-r` (each diverges on the `cab1598` core) | all thirteen `traces are identical` | `rung5.sh` |
-| 6 | FUSE 1.6.0's Z80 core test set, 1,356 emulator-derived cases, with the six divergences z80-python explains pinned as strict expected failures | `1350 agree, 6 expected divergences, 0 unexpected` | `rung6.sh` |
+| 6 | FUSE 1.6.0's Z80 core test set, 1,356 emulator-derived cases, with the six divergences z80-python explains pinned as strict expected failures | `1350 agree, 6 expected divergences, 0 unexpected` (runner rewritten 2026-12-02 from a description of the file format, see `docs/provenance.md`) | `rung6.sh` |
 | 7 | `timing::instruction_timing` answers as the reference's `z80_python.timing.instruction_timing` does, for every form the lookup distinguishes (unprefixed, CB, all 256 ED, DD/FD, DD/FD CB with two displacements, stray prefixes one and two deep) | `instruction_timing: 6180 forms, every answer identical` | `rung7.sh` |
 
 CI (`.github/workflows/ci.yml`) reproduces rungs 1, 2, 5, 6, and 7 on every push, plus
@@ -53,7 +53,7 @@ without needing Python).
 ### Reproducing
 
 ```text
-scripts/fetch_z80python.sh           # z80-python at b62891b into external/, with a venv
+scripts/fetch_z80python.sh           # z80-python at b59c80b (b62891b before the rewrite: same tree) into external/, with a venv
 scripts/fetch_test_vectors.sh        # SingleStepTests/z80 at the pinned revision into external/
 scripts/rung1.sh
 scripts/rung2.sh
@@ -207,4 +207,8 @@ and after every boundary, takes 151 s.
 ## License
 
 MIT, like the reference. The SingleStepTests corpus (MIT), the ZEX
-exercisers (GPL-2.0), and z80test (MIT) are external and not bundled.
+exercisers (GPL-2.0), z80test (MIT) and FUSE's test files (GPL-2.0) are
+external and not bundled. `src/access_timing.rs` is derived, through
+z80-python's table, from the SingleStepTests corpus (MIT, (c) 2024
+SingleStepTests), whose generator is a port of the ares Z80 core (ISC); the
+notice is in [NOTICE.md](NOTICE.md).

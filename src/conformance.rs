@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Conformance kit: run a manifest on this core and emit its trace.
 //!
 //! Transcribed from `z80_python/conformance.py`. A manifest fully determines

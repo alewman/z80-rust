@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Run a conformance manifest on the Rust core and write its JSON Lines trace.
 //!
 //! Usage: `z80-trace <manifest.json> [--out <trace.jsonl> | --no-trace]

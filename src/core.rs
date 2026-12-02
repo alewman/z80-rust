@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! CPU state, fetch, stack, and register-selection helpers.
 //!
 //! Transcribed from `z80_python/_core.py`. The Python core is an abstract

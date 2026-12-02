@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Headless runner for raxoft/z80test's `.tap` programs: rung 4 of the ladder.
 //!
 //! Usage: `z80-z80test <program.tap>...`

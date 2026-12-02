@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Rung 7: every form of instruction, and the reference's instruction_timing for it.
 
 ``inputs`` prints one hex byte string per line covering every key space the

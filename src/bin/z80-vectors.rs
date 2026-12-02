@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Native SingleStepTests/z80 runner: rung 2 of the conformance ladder.
 //!
 //! Usage: `z80-vectors <corpus-dir> [--quiet]`

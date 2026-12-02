@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Rung 4: raxoft/z80test 1.2a natively (z80full, z80ccf, z80memptr).
 # Usage: scripts/rung4.sh [directory holding the .tap files]
 set -euo pipefail

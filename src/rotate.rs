@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Rotate, shift, and bit-operation implementation.
 //!
 //! Transcribed from `z80_python/_rotate.py`. The rotates keep the reference's
