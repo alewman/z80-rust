@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Z80 flag-register implementation and bit masks.
 //!
 //! Transcribed from `z80_python/_flags.py`. `Flags` is one byte with named

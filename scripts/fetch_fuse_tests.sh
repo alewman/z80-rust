@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Fetch FUSE 1.6.0's Z80 core test set (z80/tests/tests.in and tests.expected,
 # GPL-2.0), the same pinned tarball z80-python's scripts/fetch_fuse_tests.py uses.
 set -euo pipefail

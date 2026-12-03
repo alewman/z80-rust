@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Rung 3: ZEXALL (and ZEXDOC) diffed in lockstep against the reference.
 #
 # Place zexall.com / zexdoc.com in conformance/zex/ first. PyPy is 5-15x

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Input/output instruction implementation.
 //!
 //! Transcribed from `z80_python/_io.py`.

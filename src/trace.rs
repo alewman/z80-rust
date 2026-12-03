@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Trace records, one per processor boundary, in the version 1 JSON Lines
 //! schema (`docs/trace-schema.md` in z80-python).
 //!

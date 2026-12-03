@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Answer `instruction_timing` for byte strings on stdin: rung 7.
 //!
 //! Usage: `z80-timing < inputs`

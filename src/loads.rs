@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! 8-bit and 16-bit load group, including PUSH/POP (Zilog files the stack transfers here).
 //!
 //! Transcribed from `z80_python/_loads.py`.

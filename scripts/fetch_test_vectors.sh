@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Fetch the exact SingleStepTests/z80 revision z80-python is certified against.
 set -euo pipefail
 REVISION=ebe1875d48f374bcfd4b505d8eb8ee751568b5f7

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Block transfer and search instruction implementation.
 //!
 //! Transcribed from `z80_python/_blocks.py`.

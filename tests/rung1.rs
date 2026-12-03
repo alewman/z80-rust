@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Rung 1, self-contained: the example manifests from z80-python produce
 //! records equal to the committed reference traces.
 //!

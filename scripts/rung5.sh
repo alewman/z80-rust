@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Rung 5: the ten interrupt scenarios as manifests, diffed against the reference.
 # Usage: scripts/rung5.sh [python]
 set -euo pipefail

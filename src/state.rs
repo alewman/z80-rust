@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Immutable values for capturing and restoring Z80 processor state.
 //!
 //! Transcribed from `z80_python/state.py`. The fields, in this order, are

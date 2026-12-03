@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Where inside an instruction each of its memory and I/O accesses falls.
 //!
 //! Transcribed from `z80_python/timing.py`.

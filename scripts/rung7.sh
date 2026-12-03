@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Rung 7: instruction_timing answers as the reference's does, for every form of
 # instruction (scripts/timing_reference.py lists them).
 # Usage: scripts/rung7.sh [python]

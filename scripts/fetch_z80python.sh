@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Check out the z80-python reference at the pinned commit and install it into
 # a virtual environment, so rung 1/3/5 diffs run against exactly that core.
 set -euo pipefail

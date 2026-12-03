@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Eight- and sixteen-bit arithmetic instruction implementation.
 //!
 //! Transcribed from `z80_python/_alu.py`.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Runner for FUSE's Z80 core test set: rung 6 of the ladder.
 //!
 //! Usage: `z80-fuse <dir holding tests.in and tests.expected>`

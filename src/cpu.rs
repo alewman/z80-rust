@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Public Z80 CPU API: `step`, state capture/restore, and the lifecycle requests.
 //!
 //! Transcribed from `z80_python/cpu.py`.

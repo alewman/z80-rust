@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Top-level, base, CB, and ED opcode dispatch.
 //!
 //! Transcribed from `z80_python/_dispatch.py`. The explicit if-chain shape is
