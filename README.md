@@ -13,6 +13,21 @@ handler names, the same explicit if-chain dispatch, and the hardware
 comments carried over. Nothing is redesigned; where a difference was forced
 by the language it is described in the module header.
 
+## Branch `m1-fetch-hook` (local, 2026-12-07)
+
+This branch transcribes z80-python's optional `read_m1(address, kind)` hook from its branch
+`m1-fetch-hook-rebased` at `5434349` (the commit colecovision-python pins; it sits directly on
+`b59c80b`, this crate's pin, and has not reached z80-python's main line). In Rust the hook is
+two provided methods of `Bus`: `has_read_m1()` (false by default: the reference's
+`read_m1=None`) and `read_m1(addr, kind)` with `M1Cycle::{Fetch, Halt, Nmi, Acknowledge}`. A
+host that does not override them is unchanged: rungs 1, 2, 5, 6 and 7 re-run on this branch
+2026-12-07 with the results below (rung 2 1,604,000 of 1,604,000; FUSE 1,350 agree, 6
+expected; 6,180 timing forms identical); rungs 3 and 4 were not re-run (their inputs are not
+in this checkout). `tests/m1_cycles.rs` transcribes the reference's `tests/test_m1_cycles.py`
+(12 tests; its debugger and constructor-validation tests have no counterpart). The ColecoVision
+board (colecovision-rust) is its consumer. It merges into main once the hook reaches
+z80-python's main line.
+
 ## Certification
 
 Pinned oracles, as `docs/conformance.md` in z80-python requires:
