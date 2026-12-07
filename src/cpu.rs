@@ -3,7 +3,7 @@
 //!
 //! Transcribed from `z80_python/cpu.py`.
 
-use crate::core::{Bus, Fault, Z80};
+use crate::core::{Bus, Fault, M1Cycle, Z80};
 use crate::state::CpuState;
 
 impl<B: Bus> Z80<B> {
@@ -35,6 +35,11 @@ impl<B: Bus> Z80<B> {
         }
 
         let t_states = if self.halted {
+            if self.bus.has_read_m1() {
+                // Each HALT cycle is an M1 fetch of the HALT opcode, data
+                // ignored (UM0080 p. 14; Young 5.4); PC is already past it.
+                self.bus.read_m1(self.pc.wrapping_sub(1), M1Cycle::Halt);
+            }
             self.inc_r();
             self.update_q(false);
             4

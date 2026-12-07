@@ -8,13 +8,67 @@
 
 use crate::flags::Flags;
 
+/// Which kind of M1 cycle a host's [`Bus::read_m1`] is being told about.
+///
+/// Every M1 cycle drives the Z80's /M1 pin low (UM0080 p. 6). Only `Fetch`
+/// reads a byte the CPU executes; the other three are M1 cycles whose data
+/// the CPU does not take from memory. See z80-python's
+/// docs/issues/0001-m1-cycle-signal.md.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum M1Cycle {
+    /// An opcode byte, a prefix byte (CB, ED, DD, FD, or a stray DD/FD of a run),
+    /// or the opcode after a prefix; not `d` or `op` of `DD CB d op`, which
+    /// are ordinary reads (UM0080 p. 9; Young 6.1).
+    Fetch,
+    /// One 4-T-state cycle of the HALT state: a fetch of the HALT opcode whose
+    /// data is ignored (UM0080 p. 14; Young 5.4).
+    Halt,
+    /// The first cycle of an NMI response: a fetch at PC whose data is ignored
+    /// (UM0080 p. 13-14).
+    Nmi,
+    /// A maskable-interrupt acknowledge: M1 with /IORQ instead of /MREQ, two
+    /// automatic wait states, in every interrupt mode (UM0080 p. 12-13).
+    Acknowledge,
+}
+
+impl M1Cycle {
+    /// The reference's value: `"fetch"`, `"halt"`, `"nmi"`, `"acknowledge"`.
+    pub fn name(self) -> &'static str {
+        match self {
+            M1Cycle::Fetch => "fetch",
+            M1Cycle::Halt => "halt",
+            M1Cycle::Nmi => "nmi",
+            M1Cycle::Acknowledge => "acknowledge",
+        }
+    }
+}
+
 /// Memory and I/O supplied by the host. Addresses are already 16-bit and
 /// values 8-bit, so a host never has to mask.
+///
+/// `read_m1` is z80-python's optional `read_m1(address, kind)` hook. The
+/// reference's `read_m1=None` is `has_read_m1()` returning false, the
+/// default: then opcode fetches go through `read_byte` and the HALT, NMI and
+/// acknowledge cycles make no call, exactly as before. A host that returns
+/// true from `has_read_m1` has `read_m1` called once for every M1 cycle; for
+/// `M1Cycle::Fetch` the CPU executes the byte it returns, for the other three
+/// the value is ignored and the call only tells the host the cycle happened,
+/// so it can add its own wait states. Operands, displacements and the last
+/// byte of `DD CB d op` are always `read_byte` reads.
 pub trait Bus {
     fn read_byte(&mut self, addr: u16) -> u8;
     fn write_byte(&mut self, addr: u16, value: u8);
     fn read_port(&mut self, addr: u16) -> u8;
     fn write_port(&mut self, addr: u16, value: u8);
+    /// Whether this host passed `read_m1` (the reference's `read_m1 is not None`).
+    fn has_read_m1(&self) -> bool {
+        false
+    }
+    /// Called for every M1 cycle when `has_read_m1` is true.
+    fn read_m1(&mut self, addr: u16, kind: M1Cycle) -> u8 {
+        let _ = kind;
+        self.read_byte(addr)
+    }
 }
 
 /// The conditions under which the reference core raises instead of executing.
@@ -167,9 +221,15 @@ impl<B: Bus> Z80<B> {
 
     // An opcode or prefix fetch is an M1 cycle and bumps R; operand and
     // displacement bytes (read_operand_byte) are ordinary reads and do not.
-    // That is why DD CB d op advances R by 2 (two prefixes) and not 4.
+    // That is why DD CB d op advances R by 2 (two prefixes) and not 4. A host
+    // that passed read_m1 sees each of these fetches, and only these, as a
+    // FETCH; without one the fetch is a read_byte like any other.
     pub(crate) fn fetch_byte(&mut self) -> u8 {
-        let value = self.bus.read_byte(self.pc);
+        let value = if self.bus.has_read_m1() {
+            self.bus.read_m1(self.pc, M1Cycle::Fetch)
+        } else {
+            self.bus.read_byte(self.pc)
+        };
         self.pc = self.pc.wrapping_add(1);
         self.inc_r();
         self.note_fetched(value);
@@ -245,6 +305,11 @@ impl<B: Bus> Z80<B> {
             self.iff2 = self.iff1;
         }
         self.iff1 = false;
+        if self.bus.has_read_m1() {
+            // The response's first cycle is an M1 fetch at PC whose data the
+            // CPU ignores (UM0080 p. 13-14, Figure 10).
+            self.bus.read_m1(self.pc, M1Cycle::Nmi);
+        }
         self.inc_r();
         self.push_word(self.pc);
         self.wz = 0x0066;
@@ -270,6 +335,12 @@ impl<B: Bus> Z80<B> {
         self.halted = false;
         self.iff1 = false;
         self.iff2 = false;
+        if self.bus.has_read_m1() {
+            // The acknowledge is one M1 cycle with IORQ instead of MREQ and PC
+            // on the address bus, in every mode (UM0080 p. 12-13, Figure 9).
+            // The byte the device drives in it still comes from vector_byte.
+            self.bus.read_m1(self.pc, M1Cycle::Acknowledge);
+        }
         self.inc_r();
         self.push_word(self.pc);
         let t_states = if self.im == 0 {

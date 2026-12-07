@@ -28,6 +28,6 @@ pub mod state;
 pub mod timing;
 pub mod trace;
 
-pub use crate::core::{Bus, Fault, Z80};
+pub use crate::core::{Bus, Fault, M1Cycle, Z80};
 pub use crate::flags::Flags;
 pub use crate::state::CpuState;
