@@ -1,5 +1,9 @@
 # z80-rust
 
+> **Lineage:** z80-python → **z80-rust** → z80-rust-fast · boards: megadrive-rust, neogeo-rust,
+> system16-rust, cps2-rust, famicom-rust · fixes start in z80-python and flow down by merges ·
+> [family charter](https://github.com/alewman/emulator-lineage/blob/main/docs/charter.md)
+
 A Rust Z80 instruction core transcribed from
 [z80-python](https://github.com/alewman/z80-python) and proven equivalent to
 it at every processor boundary: boundary kind, T-states, instruction bytes,
