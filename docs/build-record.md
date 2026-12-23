@@ -1,4 +1,10 @@
+<!-- SPDX-License-Identifier: MIT -->
 # Build record
+
+> **History.** This is z80-rust's build record of September 2026, kept as it was written. The
+> commits it names are from before the history was rewritten on 2026-11-19 (author name only;
+> no tree changed). The current state is in [status.md](status.md); where it differs from this
+> record, it is right.
 
 What happened when [handoff-brief.md](handoff-brief.md) was run, in the
 order it happened, with the numbers. Timestamps are local (PDT) and come
