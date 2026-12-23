@@ -5,10 +5,8 @@
 > when the README was rewritten for a first-time reader. Nothing below was edited, the table
 > that the "History rewrite" paragraph interrupts included. It is the record of how each rung
 > was certified and at which pin. The current counts, commits and dates are in
-> [status.md](status.md); where they differ from this page, they are right. Relative links
-> below were written for the repository root: `docs/handoff-brief.md` is
-> [handoff-brief.md](handoff-brief.md) and `docs/build-record.md` is
-> [build-record.md](build-record.md).
+> [status.md](status.md); where they differ from this page, they are right. The two relative
+> links at "Where the brief is" were re-pointed so they work from this directory.
 
 > **Lineage:** z80-python → **z80-rust** → z80-rust-fast · boards: megadrive-rust, neogeo-rust,
 > system16-rust, cps2-rust, famicom-rust · fixes start in z80-python and flow down by merges ·
@@ -221,8 +219,8 @@ their reference traces), [#4](https://github.com/alewman/z80-python/pull/4)
 
 ## Where the brief is
 
-[docs/handoff-brief.md](docs/handoff-brief.md) is the prompt this
-repository was built from, verbatim, and [docs/build-record.md](docs/build-record.md)
+[docs/handoff-brief.md](handoff-brief.md) is the prompt this
+repository was built from, verbatim, and [docs/build-record.md](build-record.md)
 is what happened when it was run.
 
 ## Speed
