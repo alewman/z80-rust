@@ -1,229 +1,150 @@
+<!-- SPDX-License-Identifier: MIT -->
 # z80-rust
 
 > **Lineage:** z80-python → **z80-rust** → z80-rust-fast · boards: megadrive-rust, neogeo-rust,
 > system16-rust, cps2-rust, famicom-rust · fixes start in z80-python and flow down by merges ·
 > [family charter](https://github.com/alewman/emulator-lineage/blob/main/docs/charter.md)
 
-A Rust Z80 instruction core transcribed from
-[z80-python](https://github.com/alewman/z80-python) and proven equivalent to
-it at every processor boundary: boundary kind, T-states, instruction bytes,
-and all of `CPUState`, not merely "passes ZEX at the end".
+The Zilog Z80 is the 8-bit processor of the ZX Spectrum, the MSX computers, the Sega Master
+System and arcade boards such as Pac-Man and Galaxian, and the sound processor of the Mega
+Drive. This repository is that processor in Rust, transcribed module by module from
+[z80-python](https://github.com/alewman/z80-python), the readable Python reference where the
+chip's behaviour is defined. It is checked to do exactly what the Python does after every
+instruction: the same registers and hidden state, the same instruction bytes, the same count
+of clock periods (T-states).
 
-The module layout mirrors the reference so the two can be read side by
-side. Each `src/*.rs` file is the transcription of one `z80_python/*.py`
-module (`flags`, `state`, `core`, `alu`, `blocks`, `control`, `dispatch`,
-`index`, `index_dispatch`, `io`, `loads`, `rotate`, `cpu`, `timing`), with the same
-handler names, the same explicit if-chain dispatch, and the hardware
-comments carried over. Nothing is redesigned; where a difference was forced
-by the language it is described in the module header.
+**Choose this repository** for a Z80 in a Rust program, or to see that the Python reference
+survives a compiled language unchanged. To learn the chip or debug a Z80 program, start with
+z80-python, which has the debugger and the explanations. The speed fork is
+[z80-rust-fast](https://github.com/alewman/z80-rust-fast).
 
-## The `read_m1` hook
+## What works, and what does not
 
-z80-python's optional `read_m1(address, kind)` hook is on both main lines: z80-python merged
-it as `4eb77a6` (tree-identical to `5434349`, the branch commit transcribed here in `0489e5e`)
-and this crate merged it as `8b9a2b6`. In Rust the hook is two provided methods of `Bus`:
-`has_read_m1()` (false by default: the reference's `read_m1=None`) and `read_m1(addr, kind)`
-with `M1Cycle::{Fetch, Halt, Nmi, Acknowledge}`. A host that does not override them is
-unchanged. `tests/m1_cycles.rs` transcribes the reference's `tests/test_m1_cycles.py` (12
-tests; its debugger and constructor-validation tests have no counterpart). Only boards that
-see M1 cycles call it (colecovision-rust, for the M1 wait).
+**Works.** Everything the reference's core has: every opcode, documented or not, with every
+flag, the hidden registers WZ and Q, the refresh counter R and the T-states of each
+instruction; reset, the non-maskable interrupt, the three maskable interrupt modes, the
+one-instruction delay after `EI`, and HALT; runs of `DD`/`FD` prefixes; state capture and
+restore; the reference's trace format; a table that says where in an instruction each memory
+and port access falls; and an optional hook that shows a host the opcode fetches apart from
+data reads.
 
-Rungs 1, 2, 5, 6 and 7 re-ran on the `4eb77a6` pin 2026-12-13 with the results in the table
-below. Rungs 3 and 4 were not re-run: no host there overrides the hook, and their results
-stand from `b62891b`.
+**Not here.** The reference's debugger and disassembler (a trace written here can be read by
+the reference's tools). A computer: no memory map, video or sound. The `WAIT` and `BUSREQ`
+pins, memory contention and anything finer than a whole instruction. In interrupt mode 0 a
+device may supply only an `RST` opcode; anything else returns an error, as the reference
+raises one. The crate is version 0.1.0 and is not on crates.io; depend on it by git revision.
 
-## Certification
+**Not known.** This repository adds no evidence about the real chip. Every check below
+compares it with z80-python or runs the test programs z80-python passes, so it is as right as
+the reference and no more; the reference's README says what that rests on (access order and
+interrupt behaviour were never captured from hardware there). The longest check, the two ZEX
+exercisers side by side, was last run before the opcode-fetch hook was transcribed.
 
-Pinned oracles, as `docs/conformance.md` in z80-python requires:
+## A short example
 
-| What | Version |
-| --- | --- |
-| z80-python (reference core and conformance kit) | main at commit `4eb77a6`, the merge of the optional `read_m1` hook (tree `5c5b7e3`, the same as `5434349`). Earlier pins: `b59c80b` (`b62891b` before z80-python's history rewrite: after 0.4.0, the EI delay fix, RESET clearing I and R, the opt-in CMOS `OUT (C),0`, and the access-timing table), `cab1598`, `530cad3` (now `73dd7ab`, `6c8d0db`) |
-| Trace schema | version 1 |
-
-**History rewrite (2026-11-19).** z80-python's history was rewritten to drop GPL test
-data and a document that named the author; this repository's was rewritten for the
-author name only. Every hash changed and no tree did, so every result below still
-holds. Hashes in this README and in `docs/` written before then are the old ones:
-z80-python `b62891b` is now `b59c80b`.
-| SingleStepTests/z80 corpus | revision `ebe1875d48f374bcfd4b505d8eb8ee751568b5f7` |
-| raxoft/z80test | release 1.2a |
-| FUSE Z80 core tests | release 1.6.0 (`fuse-1.6.0.tar.gz`, SHA-256 `3a8fedf2…047096`) |
-
-Ladder status at this commit, each rung reproduced with the script named
-(`scripts/`) on Linux x86_64 with rustc 1.93.1, CPython 3.14.4 and PyPy
-7.3.20 / Python 3.11.13:
-
-| Rung | What | Result | Script |
-| --- | --- | --- | --- |
-| 1 | All three example manifests diff clean against the reference | `flags-and-branches`, `interrupts`, `prefix-sequences`: `traces are identical` | `rung1.sh` |
-| 2 | SingleStepTests, 1,604 files: registers, RAM, port order, T-states, and on every case the kinds and order of the accesses `step()` makes against the access-timing table | `TOTAL: 1604000 passed, 0 failed, 0 not implemented / 1604000 cases` | `rung2.sh` |
-| 3 | ZEXALL and ZEXDOC diffed in lockstep against the reference (`cpm-minimal`), 116 segments of 50,000,000 records each | `zexall: every segment identical` and `zexdoc: every segment identical`: 5,764,169,474 records and 46,734,975,782 T-states each, stopped on `cpm_exit`. At `b62891b`: 6 h 55 min and 7 h 30 min wall with 30 PyPy processes (at `cab1598`: 6 h 58 min and 6 h 43 min; at `530cad3`: 6 h 55 min and 7 h 11 min) | `rung3.sh` |
-| 4 | z80test natively: `z80full`, `z80ccf`, `z80memptr` | all three `Result: all tests passed.` | `rung4.sh` |
-| 5 | The ten interrupt scenarios of `validation/interrupt_crosscheck.py` as manifests with events (now shipped upstream in `examples/conformance/interrupts/`), plus three for the behaviour `b62891b` changed: `ei-ei-rearms-delay`, `ei-di-leaves-delay-zero`, `reset-clears-i-r` (each diverges on the `cab1598` core) | all thirteen `traces are identical` | `rung5.sh` |
-| 6 | FUSE 1.6.0's Z80 core test set, 1,356 emulator-derived cases, with the six divergences z80-python explains pinned as strict expected failures | `1350 agree, 6 expected divergences, 0 unexpected` | `rung6.sh` |
-| 7 | `timing::instruction_timing` answers as the reference's `z80_python.timing.instruction_timing` does, for every form the lookup distinguishes (unprefixed, CB, all 256 ED, DD/FD, DD/FD CB with two displacements, stray prefixes one and two deep) | `instruction_timing: 6180 forms, every answer identical` | `rung7.sh` |
-
-CI (`.github/workflows/ci.yml`) reproduces rungs 1, 2, 5, 6, and 7 on every push, plus
-`cargo fmt --check`, `cargo clippy -D warnings`, and `cargo test` (which
-replays the two example manifests against copies of the reference traces
-without needing Python).
-
-### Reproducing
-
-```text
-scripts/fetch_z80python.sh           # z80-python at 4eb77a6 into external/, with a venv
-scripts/fetch_test_vectors.sh        # SingleStepTests/z80 at the pinned revision into external/
-scripts/rung1.sh
-scripts/rung2.sh
-# place zexall.com / zexdoc.com in conformance/zex/ (SHA-256 in conformance/README.md)
-JOBS=30 scripts/rung3.sh zexall path/to/pypy3
-JOBS=30 scripts/rung3.sh zexdoc path/to/pypy3
-scripts/rung4.sh path/to/z80test-1.2a   # directory holding the .tap files
-scripts/rung5.sh
-scripts/fetch_fuse_tests.sh            # FUSE 1.6.0 z80/tests into external/
-scripts/rung6.sh
-scripts/rung7.sh
+```toml
+[dependencies]
+z80-rust = { git = "https://github.com/alewman/z80-rust" }
 ```
-
-Rung 3 runs the reference at a few tens of thousands of records per second
-against billions of records, so `rung3.sh` splits the run into segments:
-`z80-trace --checkpoint-every N` writes a manifest every N records holding
-the full memory image and every `CpuState` field, and the segments are
-diffed in parallel. Each segment starts from the state the previous one
-ended in, so a divergence anywhere is reported by the segment holding it,
-and a clean result on every segment is a clean result for the whole run.
-`SEGMENT=0 JOBS=1` runs the single unsegmented pipe instead.
-
-## Using the core
 
 ```rust
 use z80_rust::{Bus, Z80};
 
-struct Flat([u8; 0x10000]);
-
-impl Bus for Flat {
-    fn read_byte(&mut self, addr: u16) -> u8 { self.0[usize::from(addr)] }
-    fn write_byte(&mut self, addr: u16, value: u8) { self.0[usize::from(addr)] = value; }
-    fn read_port(&mut self, _addr: u16) -> u8 { 0xFF }
-    fn write_port(&mut self, _addr: u16, _value: u8) {}
+struct Ram(Vec<u8>);
+impl Bus for Ram {
+    fn read_byte(&mut self, address: u16) -> u8 {
+        self.0[address as usize]
+    }
+    fn write_byte(&mut self, address: u16, value: u8) {
+        self.0[address as usize] = value;
+    }
+    fn read_port(&mut self, _address: u16) -> u8 {
+        0xFF // nothing on the I/O bus
+    }
+    fn write_port(&mut self, _address: u16, _value: u8) {}
 }
 
-let mut cpu = Z80::new(Flat([0; 0x10000]));
-cpu.bus.0[..2].copy_from_slice(&[0x3E, 0x2A]); // LD A,0x2A
-let t_states = cpu.step().unwrap();
-assert_eq!((t_states, cpu.a), (7, 0x2A));
+fn main() {
+    let mut cpu = Z80::new(Ram(vec![0; 0x10000]));
+    cpu.bus.0[..3].copy_from_slice(&[0x3E, 0x2A, 0x3C]); // LD A,2Ah; INC A
+    assert_eq!(cpu.step(), Ok(7)); // one instruction; returns the T-states it took
+    assert_eq!(cpu.step(), Ok(4));
+    assert_eq!(cpu.a, 0x2B);
+}
 ```
 
-`step()` services an asserted RESET, a latched NMI, or an acceptable
-maskable interrupt before fetching, exactly as the reference's `step()`
-does; `request_*` / `clear_*` are the lifecycle API; `capture_state()` and
-`restore_state()` move the complete processor state. `step()` returns
-`Err(Fault)` in exactly the situation where the reference raises
-`NotImplementedError` (IM 0 with a non-RST vector byte, below) and leaves
-the state as the reference leaves it.
+The host owns the memory and implements `Bus`; `step()` runs one instruction, or accepts one
+reset or interrupt, exactly where the reference's `step()` does. Registers are public fields.
+This is the program of z80-python's README. Rust 1.85 or newer.
 
-## Stated limitations
+## How it is tested, and what each test proves
 
-- **IM 0 accepts only the eight RST opcodes.** A real device can put any
-  instruction on the bus in interrupt mode 0, and a multi-byte one is
-  fetched from the bus over further acknowledge cycles. Both cores stop with
-  an error for a non-RST byte and leave the request pending. No oracle in
-  the ladder exercises non-RST IM 0 (SingleStepTests, z80test, ZEX, and FUSE
-  all skip it), and supporting it changes the shape of the pending-request
-  field and therefore the trace schema, so it stays a stated limitation
-  until a target machine needs it. Same as the reference,
-  `docs/interrupt-lifecycle.md`.
-- Bus-level timing, memory contention, WAIT states, interrupt-acknowledge
-  callbacks, and daisy chains are outside both cores' claims, as
-  `docs/conformance.md` in the reference says. `step()` does not count
-  T-states as it goes; where in an instruction each access falls is
-  answered beside the core, from a table (below).
+The checks are seven "rungs", each a script in `scripts/`. They show that this crate is the
+reference in another language. They do not show that either matches the chip.
 
-## Access timing
+| Rung | What runs | Passing shows |
+| --- | --- | --- |
+| 1 | the reference's three example programs on both cores, compared after every instruction | 3 of 3: identical traces (state, bytes, T-states) |
+| 2 | SingleStepTests z80: 1,604,000 single-instruction cases generated by another emulator | 1,604,000 of 1,604,000: the reference's answers, the order of accesses included |
+| 3 | ZEXALL and ZEXDOC (two long instruction exercisers) on both cores side by side | identical for all 5,764,169,474 instructions of each |
+| 4 | raxoft z80test in Rust alone: `z80full`, `z80ccf`, `z80memptr` | all three report "all tests passed", as the reference does |
+| 5 | thirteen interrupt, reset and `EI` scenarios on both cores side by side | 13 of 13: identical traces |
+| 6 | FUSE 1.6.0's 1,356 Z80 test cases | 1,350 agree and the same six differ as in the reference |
+| 7 | the access-timing table asked about 6,180 instruction forms, here and in the reference | every answer identical |
 
-`timing::instruction_timing(bytes)` takes an instruction's bytes, as a host
-peeks them at PC before `step()`, and returns every memory and I/O access
-the instruction can make, in order, each with its T-state offset, plus each
-way it can execute (`(t_states, accesses_made)`). It is for boards that
-arbitrate a shared bus, such as the Mega Drive's. It transcribes
-`z80_python/timing.py`; the table (`src/access_timing.rs`) is generated from
-the reference's by `scripts/gen_access_timing.py`, and the reference derives
-it from the SingleStepTests corpus's per-T-state bus samples, so its tier is
-emulator-derived. Interrupt acknowledge cycles and the HALT idle cycle are
-not covered.
+Rungs 1, 2, 4, 5, 6 and 7 were rerun at commit `ecf8054` on 2026-12-22, and continuous
+integration runs 1, 2, 5, 6 and 7 on every push. Rung 3 takes about seven hours on thirty
+processors; it was last run in October 2026 against z80-python `b59c80b`, and the opcode-fetch
+hook has been transcribed since. No faults have been put into this crate on purpose to show
+the rungs can fail; what is recorded is that rung 5's three newest scenarios each differ on
+the older core. [docs/status.md](docs/status.md) has every command, count, commit and date;
+[docs/transcription.md](docs/transcription.md) has the detail.
 
-The behaviour fixes at `b62891b`, each from the reference:
+```console
+cargo test --release             # 22 tests, seconds, needs nothing else
+scripts/fetch_z80python.sh       # the reference at its pinned commit, into external/
+scripts/fetch_test_vectors.sh    # SingleStepTests, about 580 MB, into external/
+scripts/fetch_fuse_tests.sh      # FUSE's test files (GPL-2.0; fetched, never committed)
+scripts/rung1.sh && scripts/rung5.sh && scripts/rung7.sh
+scripts/rung2.sh && scripts/rung6.sh
+```
 
-- **EI re-arms the delay** ([z80-python#18](https://github.com/alewman/z80-python/pull/18)):
-  the delay ends as the instruction after EI starts, so `EI; EI` takes a
-  pending interrupt only after the next instruction (Young 5.5), and
-  `EI; DI` leaves `ei_delay` 0 rather than the -1 the reference's
-  `CPUState` rejects.
-- **RESET clears I and R** (Zilog UM0080, "RESET"; found by megadrive-python,
-  whose Sonic 3 sound driver reads R after a board reset).
-- **`Z80::cmos_out_c_zero`** (default `false`): the undocumented
-  `OUT (C),0` drives 0xFF, as CMOS parts such as the Game Gear's are
-  reported to. Reported, not hardware-captured.
+Rungs 3 and 4 need files no script here fetches (the ZEX programs, z80test);
+docs/transcription.md, "Reproducing", says where each goes.
 
-The rest of `cab1598..b62891b` is internal to the reference (the callable
-bus, the speed rungs' one-table dispatch and collapsed IX/IY handlers,
-tooling, documentation) and changes no behaviour; this port keeps its
-explicit if-chain dispatch and handler names, which still read side by side
-with the reference's rules and citations.
+## Where it sits in the family
 
-Binaries:
+This is one of a family of emulators that keeps three versions of each part. The Python one
+is the specification, where hardware behaviour is defined and corrected; the Rust one (this)
+transcribes it line by line and must match it after every instruction; the fast one makes
+that faster without changing a result. So a wrong behaviour found here is not fixed here: it
+is reported to z80-python with a way to reproduce it, fixed there, and carried down. This
+crate transcribes z80-python commit `4eb77a6`. The family's Rust machines build on it at a
+fixed revision: [famicom-rust](https://github.com/alewman/famicom-rust) (the Z80 of the
+PlayChoice-10 arcade cabinet) is public; the Mega Drive and Neo Geo boards are not yet.
 
-- `z80-trace <manifest>`: run a conformance manifest and stream its trace
-  (`docs/trace-schema.md`) to stdout or `--out`.
-- `z80-vectors <dir>`: the SingleStepTests runner.
-- `z80-z80test <tap>...`: the z80test runner.
-- `z80-timing`: reads instruction bytes in hex on stdin and prints
-  `instruction_timing` for each (rung 7).
-- `z80-fuse <dir>`: the FUSE core-test runner (rung 6). FUSE's expectations
-  are emulator-derived; six cases disagree with the hardware-derived
-  oracles, for reasons z80-python's `docs/validation.md` records, and the
-  runner requires exactly those six to diverge.
+## More to read
 
-## Prefix runs
+- [docs/transcription.md](docs/transcription.md): which Rust file is which Python module, the
+  certification record pin by pin, the stated limits, access timing, prefix runs, speed (the
+  earlier README, whole).
+- [docs/status.md](docs/status.md): every rung with its command, count, commit and date.
+- [docs/provenance.md](docs/provenance.md): where each part came from, and licences.
+- [conformance/README.md](conformance/README.md): the side-by-side scenarios.
+- [docs/handoff-brief.md](docs/handoff-brief.md), [docs/build-record.md](docs/build-record.md):
+  the brief this was built from and what happened when it was run (history).
+- The chip itself: z80-python's `docs/start-here.md`.
 
-At `cab1598` the reference gained hardware-faithful handling of runs of
-DD/FD prefixes and of DD/FD before ED ([z80-python#5](https://github.com/alewman/z80-python/pull/5):
-each stray prefix is a 4-T-state M1 that bumps R, the last one decides IX or
-IY, an ED after a prefix runs the ED instruction unchanged, and no interrupt
-is accepted inside the run). `src/index_dispatch.rs` transcribes it, and the
-bytes an instruction occupies are now unbounded, since the run is. The rule
-is documentation-derived (Sean Young, *The Undocumented Z80 Documented*
-v0.91, sections 3.7 and 6.1, chapter 5) and has no hardware-captured vector;
-z80-python's `docs/validation.md` states that tier, and this port inherits
-it. `Fault::UnhandledIndexOpcode` is now unreachable and kept only as the
-table's completeness guard.
+## Licence and credits
 
-## Notes for the reference
+MIT, like the reference; see [LICENSE](LICENSE). The SingleStepTests corpus (MIT), the ZEX
+exercisers (GPL-2.0), and z80test (MIT) are external and not bundled; neither are FUSE's test
+files (GPL-2.0). All are fetched and run or read as data, never copied or redistributed.
 
-Three things this port turned up went upstream and are merged:
-[z80-python#3](https://github.com/alewman/z80-python/pull/3) (`CPUState` has
-28 fields where the docs said 29, and the interrupt-scenario manifests in
-`conformance/interrupts/` shipped as `examples/conformance/interrupts/` with
-their reference traces), [#4](https://github.com/alewman/z80-python/pull/4)
-(the reference's CI workflow had failed to parse since before this work), and
-[#5](https://github.com/alewman/z80-python/pull/5) (prefix runs, above).
-
-## Where the brief is
-
-[docs/handoff-brief.md](docs/handoff-brief.md) is the prompt this
-repository was built from, verbatim, and [docs/build-record.md](docs/build-record.md)
-is what happened when it was run.
-
-## Speed
-
-A plain `step()` loop over ZEXALL with the `cpm-minimal` traps (no trace
-records, no state capture) runs the 5,764,169,474 instructions in 116 s on
-one core of an i9-13900K: about 50 million instructions per second, or a
-400 MHz Z80. `z80-trace --no-trace`, which also captures the state before
-and after every boundary, takes 151 s.
-
-## License
-
-MIT, like the reference. The SingleStepTests corpus (MIT), the ZEX
-exercisers (GPL-2.0), and z80test (MIT) are external and not bundled.
+The behaviour is z80-python's, and so are its sources: Zilog's *Z80 CPU User Manual* (UM0080)
+and Sean Young's *The Undocumented Z80 Documented*. The checks are raxoft's z80test (MIT),
+Frank Cringle's ZEXDOC and ZEXALL (GPL-2.0), SingleStepTests z80 (MIT, (c) 2024
+SingleStepTests; its generator is a port of the ares Z80 core, ISC) and FUSE 1.6.0's core
+tests (GPL-2.0). The access-timing table (`src/access_timing.rs`) is generated from
+z80-python's, which is derived from the SingleStepTests corpus.
+[docs/provenance.md](docs/provenance.md) has the record.
