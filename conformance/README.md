@@ -9,11 +9,17 @@ z80-trace <manifest.json> | python -m z80_python.conformance diff <manifest.json
 ```
 
 - `zex/` -- `zexall.json` and `zexdoc.json` for rung 3. The GPL-2.0 ZEX
-  binaries are not bundled: place or symlink `zexall.com` (SHA-256
-  `6e2da551…8537e8`) and `zexdoc.com` (`34923a7e…f2ae8f`) beside the
-  manifests. Load address 0x0100, SP 0xF000, word 0x00F0 at address 6, the
+  binaries are not bundled: place or symlink `zexall.com` and `zexdoc.com`
+  (https://github.com/agn453/ZEXALL) beside the manifests. SHA-256:
+
+  ```text
+  6e2da55147a04f28d303d5da6a1e6b771557ac244653590a0f24a2d39c8537e8  zexall.com
+  34923a7ed82285d3038b2d54bd64899e12173eebb61f9d07b4fc72e78af2ae8f  zexdoc.com
+  ```
+
+  Load address 0x0100, SP 0xF000, word 0x00F0 at address 6, the
   `cpm-minimal` host, exactly as `validation/zex.py` sets the machine up.
-- `interrupts/` -- rung 5: the ten scenarios of
+- `interrupts/` -- rung 5: the thirteen scenarios of
   `validation/interrupt_crosscheck.py` as manifests with `events`. Each
   keeps the cross-check's default initial state (SP 0xFFF0, IFF1 = IFF2 = 1,
   IM 1) unless the scenario overrides it, and `max_steps` is the exact number

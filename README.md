@@ -2,8 +2,7 @@
 # z80-rust
 
 > **Lineage:** z80-python → **z80-rust** → z80-rust-fast · boards: megadrive-rust, neogeo-rust,
-> system16-rust, cps2-rust, famicom-rust · fixes start in z80-python and flow down by merges ·
-> [family charter](https://github.com/alewman/emulator-lineage/blob/main/docs/charter.md)
+> system16-rust, cps2-rust, famicom-rust · fixes start in z80-python and flow down by merges
 
 The Zilog Z80 is the 8-bit processor of the ZX Spectrum, the MSX computers, the Sega Master
 System and arcade boards such as Pac-Man and Galaxian, and the sound processor of the Mega
@@ -17,6 +16,14 @@ of clock periods (T-states).
 survives a compiled language unchanged. To learn the chip or debug a Z80 program, start with
 z80-python, which has the debugger and the explanations. The speed fork is
 [z80-rust-fast](https://github.com/alewman/z80-rust-fast).
+
+To use it, name the commit you tested with (`git ls-remote` or the commit page shows it);
+without `rev`, cargo follows `main`:
+
+```toml
+[dependencies]
+z80-rust = { git = "https://github.com/alewman/z80-rust", rev = "<commit>" }
+```
 
 ## What works, and what does not
 
@@ -41,11 +48,6 @@ interrupt behaviour were never captured from hardware there). The longest check,
 exercisers side by side, was last run before the opcode-fetch hook was transcribed.
 
 ## A short example
-
-```toml
-[dependencies]
-z80-rust = { git = "https://github.com/alewman/z80-rust" }
-```
 
 ```rust
 use z80_rust::{Bus, Z80};
@@ -100,17 +102,28 @@ the rungs can fail; what is recorded is that rung 5's three newest scenarios eac
 the older core. [docs/status.md](docs/status.md) has every command, count, commit and date;
 [docs/transcription.md](docs/transcription.md) has the detail.
 
+The scripts need git, curl and Python 3.11 or newer with `venv`.
+
 ```console
 cargo test --release             # 22 tests, seconds, needs nothing else
 scripts/fetch_z80python.sh       # the reference at its pinned commit, into external/
-scripts/fetch_test_vectors.sh    # SingleStepTests, about 580 MB, into external/
+scripts/fetch_test_vectors.sh    # SingleStepTests, about 1.6 GB on disk, into external/
 scripts/fetch_fuse_tests.sh      # FUSE's test files (GPL-2.0; fetched, never committed)
 scripts/rung1.sh && scripts/rung5.sh && scripts/rung7.sh
 scripts/rung2.sh && scripts/rung6.sh
 ```
 
-Rungs 3 and 4 need files no script here fetches (the ZEX programs, z80test);
-docs/transcription.md, "Reproducing", says where each goes.
+Rung 5 prints 23 lines: the thirteen scenarios here, then the reference's own ten.
+
+Rungs 3 and 4 need files no script here fetches. For rung 4 the reference has a script:
+
+```console
+external/z80-python/.venv/bin/python external/z80-python/scripts/fetch_z80test.py
+scripts/rung4.sh external/z80-python/validation/z80test_data
+```
+
+For rung 3, [conformance/README.md](conformance/README.md) says which two ZEX programs, with
+their hashes, and [docs/transcription.md](docs/transcription.md), "Reproducing", how to run it.
 
 ## Where it sits in the family
 

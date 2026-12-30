@@ -15,7 +15,7 @@ LGPL source was opened for this audit.
 | `src/bin/z80-fuse.rs` | transcription of z80-python's `validation/fuse_runner.py`, whose docstring says its conventions are "those of FUSE's `coretest.c`" | FUSE GPL-2.0 (format only) | **unclear** (low risk), inherited: settled as in z80-python |
 | `src/bin/z80-z80test.rs`, `z80-vectors.rs`, `z80-trace.rs`, `z80-timing.rs`, `src/conformance.rs`, `src/trace.rs` | own runners for the fetched oracles and z80-python's trace schema | ours | clean |
 | `tests/data/*`, `conformance/*` | copies of z80-python's example manifests and traces (MIT, named in `tests/data/README.md`) | MIT | clean |
-| `scripts/fetch_*.sh`, `rung*.sh`, `timing_reference.py` | own; fetch SingleStepTests (MIT), z80test (MIT), FUSE 1.6.0 tests (GPL-2.0), ZEX (GPL-2.0), never committed | as stated | clean |
+| `scripts/fetch_*.sh`, `rung*.sh`, `timing_reference.py` | own; fetch z80-python (MIT), SingleStepTests (MIT) and the FUSE 1.6.0 tests (GPL-2.0), never committed; z80test (MIT) comes by z80-python's script, ZEX (GPL-2.0) by hand | as stated | clean |
 
 ## History (PUBLIC)
 

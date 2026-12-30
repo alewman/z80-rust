@@ -9,8 +9,7 @@
 > links at "Where the brief is" were re-pointed so they work from this directory.
 
 > **Lineage:** z80-python → **z80-rust** → z80-rust-fast · boards: megadrive-rust, neogeo-rust,
-> system16-rust, cps2-rust, famicom-rust · fixes start in z80-python and flow down by merges ·
-> [family charter](https://github.com/alewman/emulator-lineage/blob/main/docs/charter.md)
+> system16-rust, cps2-rust, famicom-rust · fixes start in z80-python and flow down by merges
 
 A Rust Z80 instruction core transcribed from
 [z80-python](https://github.com/alewman/z80-python) and proven equivalent to
@@ -87,7 +86,8 @@ scripts/rung2.sh
 # place zexall.com / zexdoc.com in conformance/zex/ (SHA-256 in conformance/README.md)
 JOBS=30 scripts/rung3.sh zexall path/to/pypy3
 JOBS=30 scripts/rung3.sh zexdoc path/to/pypy3
-scripts/rung4.sh path/to/z80test-1.2a   # directory holding the .tap files
+external/z80-python/.venv/bin/python external/z80-python/scripts/fetch_z80test.py
+scripts/rung4.sh external/z80-python/validation/z80test_data
 scripts/rung5.sh
 scripts/fetch_fuse_tests.sh            # FUSE 1.6.0 z80/tests into external/
 scripts/rung6.sh
