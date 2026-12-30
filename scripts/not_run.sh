@@ -10,3 +10,8 @@ need_reference() { # NAME PYTHON
     local reason
     reason=$("$2" "$(dirname "${BASH_SOURCE[0]}")/check_reference.py" 2>&1) || not_run "$1" "$reason"
 }
+# The rungs run what is in target/release. The caller's CARGO_TARGET_DIR or CARGO_BUILD_TARGET
+# would send the build elsewhere and leave an old program there to be judged.
+build() {
+    (unset CARGO_BUILD_TARGET && cargo build --release -q --manifest-path "$ROOT/Cargo.toml" --target-dir "$ROOT/target")
+}

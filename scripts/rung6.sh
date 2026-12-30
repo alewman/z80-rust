@@ -15,5 +15,5 @@ DIR=${1:-${FUSE_TESTS:-${EMU_TOOLS_GPL2:+$EMU_TOOLS_GPL2/tools/fuse-tests/build}
 for name in tests.in tests.expected; do
     [ -s "$DIR/$name" ] || not_run "rung 6" "no $DIR/$name; FUSE_TESTS names the folder of FUSE's two files"
 done
-cargo build --release -q --manifest-path "$ROOT/Cargo.toml"
+build
 exec "$ROOT/target/release/z80-fuse" "$DIR"

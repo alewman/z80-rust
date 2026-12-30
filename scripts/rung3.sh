@@ -31,7 +31,7 @@ case $PROGRAM in # as conformance/README.md gives them
 esac
 echo "$SHA256  $ROOT/conformance/zex/$PROGRAM.com" | sha256sum -c --status 2> /dev/null \
     || not_run "rung 3" "conformance/zex/$PROGRAM.com is missing or another file; see conformance/README.md"
-cargo build --release -q --manifest-path "$ROOT/Cargo.toml"
+build
 TRACE="$ROOT/target/release/z80-trace"
 manifest="$ROOT/conformance/zex/$PROGRAM.json"
 

@@ -8,7 +8,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 PYTHON=${1:-"$ROOT/external/z80-python/.venv/bin/python"}
 . "$ROOT/scripts/not_run.sh"
 need_reference "rung 7" "$PYTHON"
-cargo build --release -q --manifest-path "$ROOT/Cargo.toml"
+build
 WORK=$(mktemp -d)
 trap 'rm -r "$WORK"' EXIT
 "$PYTHON" -I "$ROOT/scripts/timing_reference.py" inputs > "$WORK/inputs"

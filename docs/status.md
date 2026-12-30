@@ -31,7 +31,7 @@ On 2026-12-30, on top of `0cb91a1` with `src/` unchanged (rustc 1.100.1; the ref
 | Tests | `cargo test --release` | 37 passed (6 unit, 1 `cmos_out_c_zero`, 12 `digests`, 12 `m1_cycles`, 3 `manifest_text`, 3 `rung1`) |
 | Digests are what the reference gives | `scripts/make_digests.py --check` (in the reference's environment) | 1,814 digests, current |
 | The access-timing table is the reference's | `scripts/gen_access_timing.py --check` (the same) | 1,604 entries, current; one value changed: refused |
-| The scripts refuse missing, cut and crashed inputs | `scripts/test_scripts.py` | 16 passed (13 before FUSE's data moved outside) |
+| The scripts refuse missing, cut and crashed inputs | `scripts/test_scripts.py` | 17 passed (13 before FUSE's data moved outside) |
 | Rungs 1, 5 and 7 | `scripts/ladder.sh` | 3 of 3, 23 of 23, 6,180 of 6,180; rungs 2, 4 and 6 NOT RUN, their files were not fetched |
 | Named faults, by `cargo test` alone | `scripts/seeded_faults.py` | 15 of 15 caught |
 | 300 random one-token faults | `scripts/seeded_faults.py --random 300 --seed 777001` | 277 caught, 6 missed, 17 do not compile |

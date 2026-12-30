@@ -8,7 +8,7 @@ Z80PY=${1:-"$ROOT/external/z80-python"}
 PYTHON=${2:-"$Z80PY/.venv/bin/python"}
 . "$ROOT/scripts/not_run.sh"
 need_reference "rung 1" "$PYTHON"
-cargo build --release -q --manifest-path "$ROOT/Cargo.toml"
+build
 status=0
 for name in flags-and-branches interrupts prefix-sequences; do
     manifest="$Z80PY/examples/conformance/$name.json"
