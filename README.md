@@ -95,7 +95,7 @@ reference in another language. They do not show that either matches the chip.
 | 7 | the access-timing table asked about 6,180 instruction forms, here and in the reference | every answer identical |
 
 Rungs 1, 2, 4, 5, 6 and 7 were rerun at commit `ecf8054` on 2026-12-22, and continuous
-integration runs 1, 2, 5, 6 and 7 on every push. Rung 3 takes about seven hours on thirty
+integration runs 1, 2, 5 and 7 on every push. Rung 3 takes about seven hours on thirty
 processors; it was last run in October 2026 against z80-python `b59c80b`, and the opcode-fetch
 hook has been transcribed since. A rung whose files are missing, or whose z80-python is not
 the pinned commit, says `NOT RUN` and fails.
@@ -113,15 +113,16 @@ The scripts need git, curl and Python 3.11 or newer with `venv`.
 cargo test --release             # 37 tests, seconds, needs nothing else
 scripts/fetch_z80python.sh       # the reference at its pinned commit, into external/
 scripts/fetch_test_vectors.sh    # SingleStepTests, about 1.6 GB on disk, into external/
-scripts/fetch_fuse_tests.sh      # FUSE's test files (GPL-2.0; fetched, never committed)
-scripts/rung1.sh && scripts/rung5.sh && scripts/rung7.sh
-scripts/rung2.sh && scripts/rung6.sh
-scripts/ladder.sh                # all of the above, rung 4 and the lints (--zex, --faults)
+scripts/rung1.sh && scripts/rung5.sh && scripts/rung7.sh && scripts/rung2.sh
+scripts/ladder.sh                # all of the above, rungs 4 and 6 and the lints (--zex, --faults)
 ```
 
 Rung 5 prints 23 lines: the thirteen scenarios here, then the reference's own ten.
 
-Rungs 3 and 4 need files no script here fetches. For rung 4 the reference has a script:
+Rungs 3, 4 and 6 need files no script here fetches. Rung 6 reads FUSE's `tests.in` and
+`tests.expected` (GPL-2.0) from the folder that `FUSE_TESTS` names, or from the `fuse-tests`
+tool of the emu-tools-gpl2 checkout that `EMU_TOOLS_GPL2` names. For rung 4 the reference has a
+script:
 
 ```console
 external/z80-python/.venv/bin/python external/z80-python/scripts/fetch_z80test.py
@@ -158,7 +159,8 @@ PlayChoice-10 arcade cabinet) is public; the Mega Drive and Neo Geo boards are n
 
 MIT, like the reference; see [LICENSE](LICENSE). The SingleStepTests corpus (MIT), the ZEX
 exercisers (GPL-2.0), and z80test (MIT) are external and not bundled; neither are FUSE's test
-files (GPL-2.0). All are fetched and run or read as data, never copied or redistributed.
+files (GPL-2.0), which are not fetched here either. All are run or read as data, never copied
+or redistributed.
 
 The behaviour is z80-python's, and so are its sources: Zilog's *Z80 CPU User Manual* (UM0080)
 and Sean Young's *The Undocumented Z80 Documented*. The checks are raxoft's z80test (MIT),

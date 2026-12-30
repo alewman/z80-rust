@@ -19,9 +19,9 @@ not "matches the hardware". What each rung compares, and the record of each earl
 | 3. ZEXALL and ZEXDOC side by side with the reference, 116 segments of 50,000,000 records each | `JOBS=30 scripts/rung3.sh zexall <pypy3>`, then `zexdoc` | every segment identical, 5,764,169,474 records and 46,734,975,782 T-states each (6 h 55 min and 7 h 30 min) | `56030d0`, 2026-10-10, against z80-python `b59c80b` (recorded as `b62891b`) |
 | 4. z80test 1.2a in Rust alone | `scripts/rung4.sh <directory of .tap files>` | `z80full`, `z80ccf`, `z80memptr`: `Result: all tests passed.` | `ecf8054`, 2026-12-22 |
 | 5. Thirteen interrupt, reset and `EI` manifests, both cores side by side | `scripts/rung5.sh` | 13 of 13 `traces are identical` | `ecf8054`, 2026-12-22 |
-| 6. FUSE 1.6.0, 1,356 cases | `scripts/rung6.sh` | `1350 agree, 6 expected divergences, 0 unexpected` | `ecf8054`, 2026-12-22 |
+| 6. FUSE 1.6.0, 1,356 cases | `scripts/rung6.sh <folder of FUSE's two files>`, or `FUSE_TESTS` | `1350 agree, 6 expected divergences, 0 unexpected` | `ecf8054`, 2026-12-22 |
 | 7. `instruction_timing` against the reference's | `scripts/rung7.sh` | `instruction_timing: 6180 forms, every answer identical` | `ecf8054`, 2026-12-22 |
-| Continuous integration: format, lints, tests, rungs 1, 2, 5, 6, 7 | `.github/workflows/ci.yml` | succeeded | `ecf8054`, 2026-12-13 |
+| Continuous integration: format, lints, tests, rungs 1, 2, 5, 6, 7 (6 no longer, since 2026-12-30) | `.github/workflows/ci.yml` | succeeded | `ecf8054`, 2026-12-13 |
 
 On 2026-12-30, on top of `0cb91a1` with `src/` unchanged (rustc 1.100.1; the reference at
 `4eb77a6` under CPython 3.13.18):
@@ -30,7 +30,7 @@ On 2026-12-30, on top of `0cb91a1` with `src/` unchanged (rustc 1.100.1; the ref
 | --- | --- | --- |
 | Tests | `cargo test --release` | 37 passed (6 unit, 1 `cmos_out_c_zero`, 12 `digests`, 12 `m1_cycles`, 3 `manifest_text`, 3 `rung1`) |
 | Digests are what the reference gives | `scripts/make_digests.py --check` (in the reference's environment) | 1,814 digests, current |
-| The scripts refuse missing, cut and crashed inputs | `scripts/test_scripts.py` | 13 passed |
+| The scripts refuse missing, cut and crashed inputs | `scripts/test_scripts.py` | 16 passed (13 before FUSE's data moved outside) |
 | Rungs 1, 5 and 7 | `scripts/ladder.sh` | 3 of 3, 23 of 23, 6,180 of 6,180; rungs 2, 4 and 6 NOT RUN, their files were not fetched |
 | Named faults, by `cargo test` alone | `scripts/seeded_faults.py` | 15 of 15 caught |
 | 300 random one-token faults | `scripts/seeded_faults.py --random 300 --seed 777001` | 277 caught, 6 missed, 17 do not compile |

@@ -9,7 +9,9 @@
 #   scripts/seeded_faults.py (minutes).
 #
 # env, by default what the fetch scripts leave in external/ (Z80TEST: in the reference):
-#   PYTHON (the reference's interpreter), VECTORS (.../v1), Z80TEST (the .tap files), FUSE
+#   PYTHON (the reference's interpreter), VECTORS (.../v1), Z80TEST (the .tap files)
+# and with no default, because nothing here fetches them: FUSE_TESTS, the folder of FUSE's two
+#   test files, or EMU_TOOLS_GPL2 (scripts/rung6.sh). Without either, rung 6 is NOT RUN: red.
 # Usage: scripts/ladder.sh [--zex] [--faults]
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -24,7 +26,6 @@ done
 PYTHON=${PYTHON:-"$ROOT/external/z80-python/.venv/bin/python"}
 VECTORS=${VECTORS:-"$ROOT/external/z80_test_vectors/v1"}
 Z80TEST=${Z80TEST:-"$ROOT/external/z80-python/validation/z80test_data"}
-FUSE=${FUSE:-"$ROOT/external/fuse_tests"}
 . "$ROOT/scripts/not_run.sh"
 cd "$ROOT"
 
@@ -62,7 +63,7 @@ if [ "$ZEX" = 1 ]; then
 fi
 step "rung 4" scripts/rung4.sh "$Z80TEST" || true
 step "rung 5" scripts/rung5.sh "$PYTHON" || true
-step "rung 6" scripts/rung6.sh "$FUSE" || true
+step "rung 6" scripts/rung6.sh || true
 step "rung 7" scripts/rung7.sh "$PYTHON" || true
 if [ "$FAULTS" = 1 ]; then
     step "seeded faults" python3 -B scripts/seeded_faults.py || true

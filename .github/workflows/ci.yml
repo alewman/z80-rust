@@ -54,11 +54,5 @@ jobs:
       - run: scripts/fetch_test_vectors.sh external/z80_test_vectors
       - run: scripts/rung2.sh external/z80_test_vectors/v1
 
-  rung6:
-    name: "rung 6: FUSE core tests"
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - run: scripts/fetch_fuse_tests.sh external/fuse_tests
-      - run: scripts/rung6.sh external/fuse_tests
+# Not covered here: rung 6 (FUSE's cases are GPL-2.0 data, which this repository does not fetch)
+# and rungs 3 and 4.

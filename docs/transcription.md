@@ -71,7 +71,8 @@ Ladder status at this commit, each rung reproduced with the script named
 | 6 | FUSE 1.6.0's Z80 core test set, 1,356 emulator-derived cases, with the six divergences z80-python explains pinned as strict expected failures | `1350 agree, 6 expected divergences, 0 unexpected` | `rung6.sh` |
 | 7 | `timing::instruction_timing` answers as the reference's `z80_python.timing.instruction_timing` does, for every form the lookup distinguishes (unprefixed, CB, all 256 ED, DD/FD, DD/FD CB with two displacements, stray prefixes one and two deep) | `instruction_timing: 6180 forms, every answer identical` | `rung7.sh` |
 
-CI (`.github/workflows/ci.yml`) reproduces rungs 1, 2, 5, 6, and 7 on every push, plus
+CI (`.github/workflows/ci.yml`) reproduces rungs 1, 2, 5 and 7 on every push (until
+2026-12-30 also rung 6, whose GPL-2.0 data this repository no longer fetches), plus
 `cargo fmt --check`, `cargo clippy -D warnings`, and `cargo test` (which
 replays the two example manifests against copies of the reference traces
 without needing Python).
@@ -89,8 +90,7 @@ JOBS=30 scripts/rung3.sh zexdoc path/to/pypy3
 external/z80-python/.venv/bin/python external/z80-python/scripts/fetch_z80test.py
 scripts/rung4.sh external/z80-python/validation/z80test_data
 scripts/rung5.sh
-scripts/fetch_fuse_tests.sh            # FUSE 1.6.0 z80/tests into external/
-scripts/rung6.sh
+FUSE_TESTS=path/to/folder scripts/rung6.sh    # holding FUSE 1.6.0's tests.in and tests.expected
 scripts/rung7.sh
 ```
 

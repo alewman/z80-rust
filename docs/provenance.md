@@ -16,13 +16,15 @@ LGPL source was opened for this audit.
 | `src/bin/z80-fuse.rs` | re-written 2026-12-02 as a transcription of z80-python's new `validation/fuse_runner.py`, which was written from a description in words of FUSE's two data files (z80-python `docs/fuse-test-format.md`); the old file, a transcription of the old runner whose provenance was unclear, was replaced whole. FUSE's code (`coretest.c`) was not opened for either | FUSE GPL-2.0 (data format facts only) | clean |
 | `src/bin/z80-z80test.rs`, `z80-vectors.rs`, `z80-trace.rs`, `z80-timing.rs`, `src/conformance.rs`, `src/trace.rs` | own runners for the fetched oracles and z80-python's trace schema | ours | clean |
 | `tests/data/*`, `conformance/*` | copies of z80-python's example manifests and traces (MIT, named in `tests/data/README.md`) | MIT | clean |
-| `scripts/fetch_*.sh`, `rung*.sh`, `timing_reference.py` | own; fetch z80-python (MIT), SingleStepTests (MIT) and the FUSE 1.6.0 tests (GPL-2.0), never committed; z80test (MIT) comes by z80-python's script, ZEX (GPL-2.0) by hand | as stated | clean |
+| `scripts/fetch_*.sh`, `rung*.sh`, `timing_reference.py` | own; fetch z80-python (MIT) and SingleStepTests (MIT), never committed; z80test (MIT) comes by z80-python's script, ZEX (GPL-2.0) by hand; the FUSE 1.6.0 tests (GPL-2.0) are read from outside the repository (`FUSE_TESTS`, or the emu-tools-gpl2 tool `fuse-tests`), since 2026-12-30 not fetched by it | as stated | clean |
 
 SPDX headers (2026-12-02): every code file (38 files: Rust sources, scripts,
 the generated table and the CI workflow) carries `SPDX-License-Identifier:
 MIT` in its first lines; documents and data do not need one (methodology).
-The FUSE test files stay fetched transiently into `external/` (gitignored,
-never committed) until an emu-tools-gpl `fuse-tests` tool provides them.
+
+Closed 2026-12-30: until then `scripts/fetch_fuse_tests.sh` fetched FUSE's release into
+`external/` (gitignored, never committed) for its test data. The `fuse-tests` tool of
+emu-tools-gpl2 does that now, and rung 6 reads its output.
 
 ## History (PUBLIC)
 
