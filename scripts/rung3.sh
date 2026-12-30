@@ -22,12 +22,22 @@ PROGRAM=${1:-zexall}
 PYTHON=${2:-"$ROOT/external/z80-python/.venv/bin/python"}
 JOBS=${JOBS:-$(nproc)}
 SEGMENT=${SEGMENT:-50000000}
+. "$ROOT/scripts/not_run.sh"
+need_reference "rung 3" "$PYTHON"
+case $PROGRAM in # as conformance/README.md gives them
+    zexall) SHA256=6e2da55147a04f28d303d5da6a1e6b771557ac244653590a0f24a2d39c8537e8 ;;
+    zexdoc) SHA256=34923a7ed82285d3038b2d54bd64899e12173eebb61f9d07b4fc72e78af2ae8f ;;
+    *) echo "usage: scripts/rung3.sh [zexall|zexdoc] [python]" >&2; exit 2 ;;
+esac
+echo "$SHA256  $ROOT/conformance/zex/$PROGRAM.com" | sha256sum -c --status 2> /dev/null \
+    || not_run "rung 3" "conformance/zex/$PROGRAM.com is missing or another file; see conformance/README.md"
 cargo build --release -q --manifest-path "$ROOT/Cargo.toml"
 TRACE="$ROOT/target/release/z80-trace"
 manifest="$ROOT/conformance/zex/$PROGRAM.json"
 
 if [ "$SEGMENT" = 0 ]; then
-    exec "$TRACE" "$manifest" | "$PYTHON" -m z80_python.conformance diff "$manifest" -
+    "$TRACE" "$manifest" | "$PYTHON" -m z80_python.conformance diff "$manifest" -
+    exit
 fi
 
 DIR="$ROOT/external/checkpoints/$PROGRAM"
@@ -36,16 +46,21 @@ mkdir -p "$DIR"
 echo "writing checkpoints every $SEGMENT records into $DIR"
 "$TRACE" "$manifest" --no-trace --checkpoint-every "$SEGMENT" --checkpoint-dir "$DIR" 2>&1 \
     | tee "$DIR/run.log"
+if ! grep -q "stopped on cpm_exit" "$DIR/run.log"; then
+    echo "$PROGRAM: did not run to its end" >&2
+    exit 1
+fi
 
 echo "diffing $(ls "$DIR"/*.json | wc -l) segments, $JOBS at a time"
 export TRACE PYTHON
-ls "$DIR"/*.json | sort | xargs -P "$JOBS" -I{} sh -c \
+# pipefail: a trace program that crashes after its last record has not passed either.
+ls "$DIR"/*.json | sort | xargs -P "$JOBS" -I{} bash -o pipefail -c \
     '"$TRACE" "{}" 2>/dev/null | "$PYTHON" -m z80_python.conformance diff "{}" - > "{}.result" 2>&1; echo $? > "{}.status"'
 
 status=0
-for result in "$DIR"/*.json.result; do
-    cat "$result"
-    [ "$(cat "${result%.result}.status")" = 0 ] || status=1
+for segment in "$DIR"/*.json; do
+    cat "$segment.result" || true
+    [ "$(cat "$segment.status")" = 0 ] || status=1
 done
 if [ $status = 0 ]; then
     echo "$PROGRAM: every segment identical"

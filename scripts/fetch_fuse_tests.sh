@@ -6,15 +6,18 @@ set -euo pipefail
 URL="https://sourceforge.net/projects/fuse-emulator/files/fuse/1.6.0/fuse-1.6.0.tar.gz/download"
 SHA256=3a8fedf2ffe947c571561bac55a59adad4c59338f74e449b7e7a67d9ca047096
 DEST=${1:-"$(dirname "$0")/../external/fuse_tests"}
-if [ -f "$DEST/tests.in" ] && [ -f "$DEST/tests.expected" ]; then
+if [ -s "$DEST/tests.in" ] && [ -s "$DEST/tests.expected" ]; then
     echo "FUSE tests already in $DEST"
     exit 0
 fi
 mkdir -p "$DEST"
-archive="$DEST/fuse-1.6.0.tar.gz"
+# Unpacked aside and moved in whole, so that a stopped fetch is not taken for a done one.
+work=$(mktemp -d "$DEST/.fetch.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+archive="$work/fuse-1.6.0.tar.gz"
 curl -sSL --max-time 300 -o "$archive" "$URL"
 echo "$SHA256  $archive" | sha256sum -c - >/dev/null
-tar -xzf "$archive" -C "$DEST" --strip-components=3 fuse-1.6.0/z80/tests/tests.in fuse-1.6.0/z80/tests/tests.expected
-tar -xzf "$archive" -C "$DEST" --strip-components=1 fuse-1.6.0/COPYING
-rm -f "$archive"
+tar -xzf "$archive" -C "$work" --strip-components=3 fuse-1.6.0/z80/tests/tests.in fuse-1.6.0/z80/tests/tests.expected
+tar -xzf "$archive" -C "$work" --strip-components=1 fuse-1.6.0/COPYING
+mv "$work/COPYING" "$work/tests.in" "$work/tests.expected" "$DEST/"
 echo "Fetched FUSE 1.6.0 z80/tests into $DEST"
