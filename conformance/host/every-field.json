@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "name": "every-field",
+  "memory": [
+    {
+      "address": 32767,
+      "data": "000076"
+    }
+  ],
+  "initial": {
+    "a": 1,
+    "f": 2,
+    "b": 3,
+    "c": 4,
+    "d": 5,
+    "e": 6,
+    "h": 7,
+    "l": 8,
+    "ix": 2320,
+    "iy": 4370,
+    "sp": 4884,
+    "pc": 32767,
+    "wz": 5398,
+    "i": 23,
+    "r": 152,
+    "iff1": true,
+    "iff2": true,
+    "im": 1,
+    "af_alt": 6426,
+    "bc_alt": 6940,
+    "de_alt": 7454,
+    "hl_alt": 7968,
+    "q": 33,
+    "halted": true,
+    "ei_delay": 1,
+    "reset_pending": false,
+    "maskable_interrupt_vector": 34,
+    "non_maskable_interrupt_pending": true
+  },
+  "stop": {
+    "max_steps": 8
+  }
+}

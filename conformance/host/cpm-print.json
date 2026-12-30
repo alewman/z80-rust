@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "name": "cpm-print",
+  "memory": [
+    {
+      "address": 256,
+      "data": "0e021e48cd05001e69cd050011feff0e09cd0500c30000"
+    },
+    {
+      "address": 65534,
+      "data": "2041"
+    },
+    {
+      "address": 0,
+      "data": "4224"
+    }
+  ],
+  "host": "cpm-minimal",
+  "initial": {
+    "pc": 256,
+    "sp": 61440
+  },
+  "stop": {
+    "max_steps": 50
+  }
+}

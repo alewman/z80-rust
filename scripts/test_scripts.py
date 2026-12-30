@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 """The scripts must not pass when their inputs are missing, empty or cut, when a program they
-run crashes, or when the reference is another commit. Run on a copy of the repository with
-stand-ins for cargo, curl, the reference and this crate's programs: no network, no build.
-``python3 scripts/test_scripts.py``"""
+run crashes, or when the reference is another commit; and the fault runner must not call a
+crash a catch. Run on a copy of the repository with stand-ins for cargo, curl, the reference
+and this crate's programs: no network, no build. ``python3 scripts/test_scripts.py``"""
 
 import os
 import shutil
@@ -24,6 +24,14 @@ PYTHON = """case "$*" in
 *"conformance diff"*) if [ "$(cat)" = trace ]; then echo identical; else echo differs; exit 1; fi ;;
 *) exit 99 ;;
 esac"""
+
+# Passes on the unchanged crate; with ei-no-delay in it does what FAULTY says.
+CARGO = """pass() { echo 'test result: ok. 3 passed; 0 failed'; exit 0; }
+cmp -s "$(dirname "$4")/src/control.rs" "$ORIGINAL" && eval "$SOUND"
+case "$* " in *--no-run*) eval "$BUILD"; exit 0 ;; esac
+eval "$FAULTY"
+"""
+FAILED = "echo 'test a_name ... FAILED'; echo 'test result: FAILED. 2 passed; 1 failed'; exit 101"
 
 
 class Scripts(unittest.TestCase):
@@ -71,6 +79,35 @@ class Scripts(unittest.TestCase):
                 status, text = self.run_script(name, *arguments, REFERENCE_PROBLEM="another commit")
                 self.assertEqual(status, 2, text)
                 self.assertIn("NOT RUN: another commit", text)
+
+    def test_the_ladder_is_green_only_when_every_step_passes(self):
+        (self.root / "scripts" / "test_scripts.py").write_text("")
+        (self.root / "scripts" / "make_digests.py").write_text("")
+        self.python = self.program("python", PYTHON.replace("*) exit 99", "*make_digests.py*) ;; *) exit 99"))
+        for number in (2, 3, 4, 6):  # their inputs are not here; tested by themselves
+            self.program(f"scripts/rung{number}.sh", "exit 0")
+        (self.root / "external" / "z80-python").mkdir(parents=True)
+        names = [f"rung{number}.sh" for number in range(1, 8)]
+
+        def ladder():
+            return self.run_script("ladder.sh", "--zex", PYTHON=str(self.python))
+
+        status, text = ladder()
+        self.assertEqual(status, 0, text)
+        self.assertIn("LADDER GREEN", text)
+        for name in (*names, "../bin/cargo", "test_scripts.py", "make_digests.py"):
+            path = self.root / "scripts" / name
+            before = path.read_text()
+            body = "import sys; sys.exit(1)\n" if name.endswith(".py") else "#!/bin/bash\nexit 2\n"
+            path.write_text(body)
+            if name == "make_digests.py":
+                self.program("python", PYTHON)  # it answers 99 to what it does not know
+            with self.subTest(name):
+                status, text = ladder()
+                self.assertEqual(status, 1, text)
+                self.assertIn("LADDER RED", text)
+                self.assertNotIn("GREEN", text)
+            path.write_text(before)
 
     def test_the_lockstep_rungs_pass_and_fail(self):
         for name, *arguments in (("rung1.sh", self.root, self.python), ("rung5.sh", self.python)):
@@ -175,6 +212,39 @@ class Scripts(unittest.TestCase):
         self.assertEqual(status, 0, text)
         self.assertEqual((folder / "tests.expected").read_text(), "ours\n")
         self.assertIn("already", self.run_script("fetch_fuse_tests.sh", folder, CURL="false")[1])
+
+    def faults(self, *arguments, sound="pass", build="", faulty="pass"):
+        self.program("bin/cargo", CARGO)
+        arguments = arguments or ("--only", "ei-no-delay")
+        return self.run_script("seeded_faults.py", *arguments, "--jobs", "1", "--limit", "2",
+                               ORIGINAL=str(self.root / "src" / "control.rs"),
+                               SOUND=sound, BUILD=build, FAULTY=faulty)  # fmt: skip
+
+    def test_the_fault_runners_verdicts(self):
+        for verdict, status, how in (
+            ("caught", 0, dict(faulty=FAILED)),
+            ("MISSED", 1, {}),
+            ("BREAKS", 1, dict(build="echo 'error[E0308]: no'; exit 101")),
+            ("NOT JUDGED", 1, dict(faulty="echo 'signal: 9, SIGKILL'; exit 101")),
+            ("NOT JUDGED", 1, dict(faulty="kill -9 $$")),
+            ("NOT JUDGED", 1, dict(faulty="sleep 60")),
+            ("NOT JUDGED", 1, dict(faulty="exit 0")),
+        ):
+            with self.subTest(verdict, **how):
+                got, text = self.faults(**how)
+                self.assertIn(f"{verdict}: ei-no-delay", text)
+                self.assertEqual(got, status, text)
+
+    def test_the_fault_runner_stops_when_its_control_fails(self):
+        status, text = self.faults(sound=FAILED, faulty=FAILED)
+        self.assertEqual(status, 2, text)
+        self.assertNotIn("caught: ei-no-delay", text)
+
+    def test_the_fault_runner_refuses_what_it_does_not_know(self):
+        for arguments in (("--only", "nosuch"), ("--random", "0"), ("--random", "5", "--file", "no.rs")):
+            status, text = self.faults(*arguments)
+            self.assertEqual(status, 2, text)
+            self.assertNotIn("0 MISSED", text)
 
 
 if __name__ == "__main__":

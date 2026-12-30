@@ -3,3 +3,4 @@
 !/tests/data/*.jsonl
 /conformance/zex/*.com
 /external/
+__pycache__/

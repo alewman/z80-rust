@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "name": "port-value",
+  "memory": [
+    {
+      "address": 0,
+      "data": "db01ed78d30276"
+    }
+  ],
+  "port_read_value": 90,
+  "stop": {
+    "max_steps": 50
+  }
+}

@@ -97,20 +97,26 @@ reference in another language. They do not show that either matches the chip.
 Rungs 1, 2, 4, 5, 6 and 7 were rerun at commit `ecf8054` on 2026-12-22, and continuous
 integration runs 1, 2, 5, 6 and 7 on every push. Rung 3 takes about seven hours on thirty
 processors; it was last run in October 2026 against z80-python `b59c80b`, and the opcode-fetch
-hook has been transcribed since. No faults have been put into this crate on purpose to show
-the rungs can fail; what is recorded is that rung 5's three newest scenarios each differ on
-the older core. [docs/status.md](docs/status.md) has every command, count, commit and date;
-[docs/transcription.md](docs/transcription.md) has the detail.
+hook has been transcribed since. A rung whose files are missing, or whose z80-python is not
+the pinned commit, says `NOT RUN` and fails.
+
+`cargo test` needs no rung's files: `tests/digests.txt` holds one digest of the reference's
+behaviour for each opcode behind each prefix, documented or not, for each interrupt mode, NMI,
+reset and HALT, and for every manifest here, and the crate must give the same.
+`scripts/seeded_faults.py` puts faults into a copy of the crate on purpose and shows which
+of them those tests catch. [docs/status.md](docs/status.md) has every command, count, commit
+and date; [docs/transcription.md](docs/transcription.md) has the detail.
 
 The scripts need git, curl and Python 3.11 or newer with `venv`.
 
 ```console
-cargo test --release             # 22 tests, seconds, needs nothing else
+cargo test --release             # 34 tests, seconds, needs nothing else
 scripts/fetch_z80python.sh       # the reference at its pinned commit, into external/
 scripts/fetch_test_vectors.sh    # SingleStepTests, about 1.6 GB on disk, into external/
 scripts/fetch_fuse_tests.sh      # FUSE's test files (GPL-2.0; fetched, never committed)
 scripts/rung1.sh && scripts/rung5.sh && scripts/rung7.sh
 scripts/rung2.sh && scripts/rung6.sh
+scripts/ladder.sh                # all of the above, rung 4 and the lints (--zex, --faults)
 ```
 
 Rung 5 prints 23 lines: the thirteen scenarios here, then the reference's own ten.

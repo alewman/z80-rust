@@ -21,6 +21,7 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --release --all-targets -- -D warnings
       - run: cargo test --release
+      - run: python3 scripts/test_scripts.py
 
   rung1:
     name: "rung 1: example manifests diff clean"
@@ -32,6 +33,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: scripts/fetch_z80python.sh external/z80-python
+      - run: external/z80-python/.venv/bin/python scripts/make_digests.py --check
       - run: scripts/rung1.sh external/z80-python
       - name: "rung 5: interrupt manifests"
         run: scripts/rung5.sh external/z80-python/.venv/bin/python
