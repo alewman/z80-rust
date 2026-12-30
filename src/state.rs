@@ -46,8 +46,8 @@ pub struct CpuState {
 
 /// Field names in `CPUState` declaration order (the order `z80-python` compares them).
 ///
-/// There are 28; the reference docs say "29 fields" in two places, which is a
-/// documentation miscount (see `dataclasses.fields(CPUState)`).
+/// There are 28, by `dataclasses.fields(CPUState)`; the reference's docs said 29 until
+/// z80-python#3.
 pub const FIELD_NAMES: [&str; 28] = [
     "a",
     "f",

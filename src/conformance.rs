@@ -363,7 +363,7 @@ fn boolean(value: &Value, name: &str) -> Result<bool, String> {
 }
 
 /// Build a `CpuState` from a JSON object holding any subset of its fields
-/// (`partial`), or exactly all 29 of them.
+/// (`partial`), or exactly all 28 of them.
 pub fn state_from_json(value: &Value, name: &str, partial: bool) -> Result<CpuState, String> {
     let encoded = object(value, name)?;
     let required: &[&str] = if partial { &[] } else { &FIELD_NAMES };

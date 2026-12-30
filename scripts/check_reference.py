@@ -13,9 +13,12 @@ import sys
 from pathlib import Path
 
 
-def problem() -> str | None:
+def pin() -> str:
     script = Path(__file__).with_name("fetch_z80python.sh").read_text()
-    pin = re.search(r"^COMMIT=(\w+)$", script, re.M)[1]
+    return re.search(r"^COMMIT=(\w+)$", script, re.M)[1]
+
+
+def problem() -> str | None:
     try:
         import z80_python
     except ImportError:
@@ -29,10 +32,10 @@ def problem() -> str | None:
     # A copy outside git, such as an installed wheel, cannot say which commit it is.
     tracked = git("ls-files", "--error-unmatch", "__init__.py")
     head = git("rev-parse", "HEAD") if tracked else None
-    if head is None or not head.startswith(pin):
-        return f"{source} is at {(head or 'no known commit')[:15]}, not at the pin {pin}; run scripts/fetch_z80python.sh"
+    if head is None or not head.startswith(pin()):
+        return f"{source} is at {(head or 'no known commit')[:15]}, not at the pin {pin()}; run scripts/fetch_z80python.sh"
     if git("status", "--porcelain", ".") != "":
-        return f"{source} has changes beside the pin {pin}"
+        return f"{source} has changes beside the pin {pin()}"
     return None
 
 

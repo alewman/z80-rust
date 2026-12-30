@@ -34,6 +34,7 @@ jobs:
           python-version: "3.12"
       - run: scripts/fetch_z80python.sh external/z80-python
       - run: external/z80-python/.venv/bin/python scripts/make_digests.py --check
+      - run: external/z80-python/.venv/bin/python scripts/gen_access_timing.py --check
       - run: scripts/rung1.sh external/z80-python
       - name: "rung 5: interrupt manifests"
         run: scripts/rung5.sh external/z80-python/.venv/bin/python

@@ -4,9 +4,9 @@
 # rungs all run, and one that fails or says NOT RUN makes the ladder red. Exit 0 only when
 # every step passed.
 #
-#   cargo fmt, clippy, test; scripts/test_scripts.py; make_digests.py --check; rungs 1, 2, 4,
-#   5, 6 and 7. --zex adds rung 3 for ZEXALL and ZEXDOC (hours); --faults adds
-#   scripts/seeded_faults.py (minutes).
+#   cargo fmt, clippy, test; scripts/test_scripts.py; make_digests.py and gen_access_timing.py
+#   with --check; rungs 1, 2, 4, 5, 6 and 7. --zex adds rung 3 for ZEXALL and ZEXDOC (hours);
+#   --faults adds scripts/seeded_faults.py (minutes).
 #
 # env, by default what the fetch scripts leave in external/ (Z80TEST: in the reference):
 #   PYTHON (the reference's interpreter), VECTORS (.../v1), Z80TEST (the .tap files)
@@ -53,8 +53,9 @@ step "cargo fmt" cargo fmt --check || finish
 step "cargo clippy" cargo clippy -q --release --all-targets -- -D warnings || finish
 step "cargo test" cargo test -q --release || finish
 step "test_scripts.py" python3 -B scripts/test_scripts.py || finish
-digests() { (need_reference "make_digests.py" "$PYTHON") && "$PYTHON" -B scripts/make_digests.py --check; }
-step "digests are the reference's" digests || true
+made_file() { (need_reference "$1" "$PYTHON") && "$PYTHON" -B "scripts/$1" --check; }
+step "digests are the reference's" made_file make_digests.py || true
+step "access timing is the reference's" made_file gen_access_timing.py || true
 step "rung 1" scripts/rung1.sh external/z80-python "$PYTHON" || true
 step "rung 2" scripts/rung2.sh "$VECTORS" || true
 if [ "$ZEX" = 1 ]; then

@@ -83,9 +83,11 @@ class Scripts(unittest.TestCase):
                 self.assertIn("NOT RUN: another commit", text)
 
     def test_the_ladder_is_green_only_when_every_step_passes(self):
-        (self.root / "scripts" / "test_scripts.py").write_text("")
-        (self.root / "scripts" / "make_digests.py").write_text("")
-        self.python = self.program("python", PYTHON.replace("*) exit 99", "*make_digests.py*) ;; *) exit 99"))
+        made = ("make_digests.py", "gen_access_timing.py")
+        for name in ("test_scripts.py", *made):
+            (self.root / "scripts" / name).write_text("")
+        runs_them = PYTHON.replace("*) exit 99", '*" --check") python3 "$2" ;; *) exit 99')
+        self.python = self.program("python", runs_them)
         for number in (2, 3, 4):  # their inputs are not here; tested by themselves
             self.program(f"scripts/rung{number}.sh", "exit 0")
         self.program("target/release/z80-fuse", "exit 0")
@@ -104,13 +106,11 @@ class Scripts(unittest.TestCase):
         self.assertEqual(status, 1, text)
         self.assertIn("rung 6: NOT RUN: ", text)
         self.assertIn("LADDER RED: rung 6 (exit 2);", text)
-        for name in (*names, "../bin/cargo", "test_scripts.py", "make_digests.py"):
+        for name in (*names, "../bin/cargo", "test_scripts.py", *made):
             path = self.root / "scripts" / name
             before = path.read_text()
             body = "import sys; sys.exit(1)\n" if name.endswith(".py") else "#!/bin/bash\nexit 2\n"
             path.write_text(body)
-            if name == "make_digests.py":
-                self.program("python", PYTHON)  # it answers 99 to what it does not know
             with self.subTest(name):
                 status, text = ladder()
                 self.assertEqual(status, 1, text)
