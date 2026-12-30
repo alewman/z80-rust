@@ -117,6 +117,19 @@ class Scripts(unittest.TestCase):
                     self.program("target/release/z80-trace", body)
                     self.assertEqual(self.run_script(name, *arguments)[0], expected)
 
+    def test_rung5_without_all_its_manifests_is_not_run(self):
+        folder = self.root / "conformance" / "interrupts"
+        next(folder.iterdir()).unlink()
+        for how in ("one is gone", "all are gone", "the folder is gone"):
+            with self.subTest(how):
+                status, text = self.run_script("rung5.sh", self.python)
+                self.assertEqual(status, 2, text)
+                self.assertIn("rung 5: NOT RUN: ", text)
+            if folder.exists():
+                shutil.rmtree(folder)
+                if how == "one is gone":
+                    folder.mkdir()
+
     def test_rung2_passes_only_the_whole_corpus(self):
         corpus = self.root / "v1"
         corpus.mkdir()
