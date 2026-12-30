@@ -41,7 +41,7 @@ if [ "$SEGMENT" = 0 ]; then
 fi
 
 DIR="$ROOT/external/checkpoints/$PROGRAM"
-rm -rf "$DIR"
+if [ -d "$DIR" ]; then rm -r -- "$DIR"; fi
 mkdir -p "$DIR"
 echo "writing checkpoints every $SEGMENT records into $DIR"
 "$TRACE" "$manifest" --no-trace --checkpoint-every "$SEGMENT" --checkpoint-dir "$DIR" 2>&1 \

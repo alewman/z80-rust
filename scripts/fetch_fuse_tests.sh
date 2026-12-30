@@ -13,7 +13,7 @@ fi
 mkdir -p "$DEST"
 # Unpacked aside and moved in whole, so that a stopped fetch is not taken for a done one.
 work=$(mktemp -d "$DEST/.fetch.XXXXXX")
-trap 'rm -rf "$work"' EXIT
+trap 'rm -r -- "$work"' EXIT
 archive="$work/fuse-1.6.0.tar.gz"
 curl -sSL --max-time 300 -o "$archive" "$URL"
 echo "$SHA256  $archive" | sha256sum -c - >/dev/null
