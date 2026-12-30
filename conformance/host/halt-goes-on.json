@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "name": "halt-goes-on",
+  "memory": [
+    {
+      "address": 0,
+      "data": "fb76"
+    }
+  ],
+  "stop": {
+    "max_steps": 6,
+    "on_halt": false
+  }
+}

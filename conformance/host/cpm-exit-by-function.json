@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "cpm-exit-by-function",
+  "memory": [
+    {
+      "address": 256,
+      "data": "0e00cd050076"
+    }
+  ],
+  "host": "cpm-minimal",
+  "initial": {
+    "pc": 256,
+    "sp": 1
+  },
+  "stop": {
+    "max_steps": 50
+  }
+}

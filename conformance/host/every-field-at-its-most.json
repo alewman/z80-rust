@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "name": "every-field-at-its-most",
+  "port_read_value": 255,
+  "memory": [
+    {
+      "address": 65535,
+      "data": "ff"
+    }
+  ],
+  "initial": {
+    "a": 255,
+    "f": 255,
+    "b": 255,
+    "c": 255,
+    "d": 255,
+    "e": 255,
+    "h": 255,
+    "l": 255,
+    "i": 255,
+    "r": 255,
+    "q": 255,
+    "maskable_interrupt_vector": 255,
+    "ix": 65535,
+    "iy": 65535,
+    "sp": 65535,
+    "pc": 65535,
+    "wz": 65535,
+    "af_alt": 65535,
+    "bc_alt": 65535,
+    "de_alt": 65535,
+    "hl_alt": 65535,
+    "im": 2,
+    "ei_delay": 1,
+    "iff1": true,
+    "iff2": true,
+    "halted": true,
+    "reset_pending": false,
+    "non_maskable_interrupt_pending": false
+  },
+  "events": [
+    {
+      "at_step": 2,
+      "kind": "int",
+      "vector": 255
+    }
+  ],
+  "stop": {
+    "max_steps": 6,
+    "at_pc": [
+      65534
+    ]
+  }
+}

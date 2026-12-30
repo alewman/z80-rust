@@ -25,3 +25,7 @@ z80-trace <manifest.json> | python -m z80_python.conformance diff <manifest.json
   IM 1) unless the scenario overrides it, and `max_steps` is the exact number
   of `step()` calls the Python side of the cross-check makes, so the last
   record's `after` state is the state the cross-check compares.
+- `host/` -- what the host does and the other manifests do not: the CP/M print calls and
+  exits, `at_pc`, `port_read_value`, a HALT that is not the end, requests withdrawn, an
+  interrupt mode 0 vector that is refused, every `initial` field. `cargo test` compares them
+  with the reference by the digests in `tests/digests.txt`; no rung runs them.

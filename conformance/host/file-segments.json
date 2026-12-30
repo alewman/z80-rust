@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "name": "file-segments",
+  "memory": [
+    {
+      "address": 0,
+      "file": "file-segments.mem"
+    },
+    {
+      "address": 2,
+      "file": "file-segments.mem",
+      "offset": 4
+    },
+    {
+      "address": 64,
+      "file": "file-segments.mem",
+      "offset": 4,
+      "length": 3
+    },
+    {
+      "address": 6,
+      "data": "c34000"
+    }
+  ],
+  "stop": {
+    "max_steps": 20
+  }
+}

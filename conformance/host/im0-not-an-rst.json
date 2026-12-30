@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "name": "im0-not-an-rst",
+  "memory": [
+    {
+      "address": 0,
+      "data": "fb000000"
+    }
+  ],
+  "initial": {
+    "sp": 32768
+  },
+  "events": [
+    {
+      "at_step": 2,
+      "kind": "int",
+      "vector": 62
+    }
+  ],
+  "stop": {
+    "max_steps": 10
+  }
+}

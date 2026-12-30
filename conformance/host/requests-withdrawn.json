@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "name": "requests-withdrawn",
+  "memory": [
+    {
+      "address": 0,
+      "data": "fb0000000000007600"
+    }
+  ],
+  "initial": {
+    "sp": 32768,
+    "im": 2,
+    "i": 18
+  },
+  "events": [
+    {
+      "at_step": 2,
+      "kind": "int",
+      "vector": 52
+    },
+    {
+      "at_step": 2,
+      "kind": "int_clear"
+    },
+    {
+      "at_step": 3,
+      "kind": "reset"
+    },
+    {
+      "at_step": 3,
+      "kind": "reset_clear"
+    },
+    {
+      "at_step": 4,
+      "kind": "nmi"
+    },
+    {
+      "at_step": 4,
+      "kind": "reset"
+    },
+    {
+      "at_step": 5,
+      "kind": "reset_clear"
+    },
+    {
+      "at_step": 20,
+      "kind": "int"
+    }
+  ],
+  "stop": {
+    "max_steps": 30
+  }
+}
