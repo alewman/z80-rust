@@ -28,7 +28,7 @@ On 2026-12-30, on top of `0cb91a1` with `src/` unchanged (rustc 1.100.1; the ref
 
 | Check | Command | Count |
 | --- | --- | --- |
-| Tests | `cargo test --release` | 34 passed (6 unit, 1 `cmos_out_c_zero`, 12 `digests`, 12 `m1_cycles`, 3 `rung1`) |
+| Tests | `cargo test --release` | 37 passed (6 unit, 1 `cmos_out_c_zero`, 12 `digests`, 12 `m1_cycles`, 3 `manifest_text`, 3 `rung1`) |
 | Digests are what the reference gives | `scripts/make_digests.py --check` (in the reference's environment) | 1,814 digests, current |
 | The scripts refuse missing, cut and crashed inputs | `scripts/test_scripts.py` | 13 passed |
 | Rungs 1, 5 and 7 | `scripts/ladder.sh` | 3 of 3, 23 of 23, 6,180 of 6,180; rungs 2, 4 and 6 NOT RUN, their files were not fetched |
