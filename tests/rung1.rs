@@ -51,6 +51,11 @@ fn interrupts_matches_reference() {
 }
 
 #[test]
+fn undefined_ed_matches_reference() {
+    check("undefined-ed", StopReason::Halted);
+}
+
+#[test]
 fn prefix_sequences_matches_reference() {
     check("prefix-sequences", StopReason::Halted);
 }

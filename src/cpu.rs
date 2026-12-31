@@ -3,7 +3,7 @@
 //!
 //! Transcribed from `z80_python/cpu.py`.
 
-use crate::core::{Bus, Fault, M1Cycle, Z80};
+use crate::core::{Bus, Fault, M1Cycle, AFTER_LD_A_IR, EI_DELAY, Z80};
 use crate::state::CpuState;
 
 impl<B: Bus> Z80<B> {
@@ -24,7 +24,8 @@ impl<B: Bus> Z80<B> {
         if self.can_accept_maskable_interrupt() {
             return self.accept_maskable_interrupt();
         }
-        if self.ei_delay > 0 {
+        if self.ei_delay != 0 {
+            // The mark of LD A,I and LD A,R ends here too.
             // The instruction after EI is about to run, so the EI delay ends here,
             // before it executes rather than after: if that instruction is EI it
             // re-arms the delay, and if it is DI the delay stays 0. "Directly after
@@ -44,7 +45,7 @@ impl<B: Bus> Z80<B> {
             self.update_q(false);
             4
         } else {
-            self.decode_and_execute()?
+            self.execute_next()?
         };
         Ok(t_states)
     }
@@ -78,10 +79,11 @@ impl<B: Bus> Z80<B> {
             hl_alt: self.hl_,
             q: self.q,
             halted: self.halted,
-            ei_delay: self.ei_delay,
+            ei_delay: self.ei_delay & EI_DELAY,
             reset_pending: self.reset_pending,
             maskable_interrupt_vector: self.pending_maskable_interrupt,
             non_maskable_interrupt_pending: self.non_maskable_interrupt_pending,
+            after_ld_a_ir: self.ei_delay & AFTER_LD_A_IR != 0,
         }
     }
 
@@ -111,7 +113,12 @@ impl<B: Bus> Z80<B> {
         self.hl_ = state.hl_alt;
         self.q = state.q;
         self.halted = state.halted;
-        self.ei_delay = state.ei_delay;
+        self.ei_delay = state.ei_delay
+            | if state.after_ld_a_ir {
+                AFTER_LD_A_IR
+            } else {
+                0
+            };
         self.reset_pending = state.reset_pending;
         self.pending_maskable_interrupt = state.maskable_interrupt_vector;
         self.non_maskable_interrupt_pending = state.non_maskable_interrupt_pending;

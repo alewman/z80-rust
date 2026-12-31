@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "name": "undefined-ed",
+  "host": "flat",
+  "memory": [
+    {"address": 0, "data": "37ed003fed3feda4edffedcbedededdd21341276"}
+  ],
+  "initial": {"sp": 65535},
+  "stop": {"max_steps": 32, "on_halt": true}
+}

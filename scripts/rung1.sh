@@ -10,7 +10,7 @@ PYTHON=${2:-"$Z80PY/.venv/bin/python"}
 need_reference "rung 1" "$PYTHON"
 build
 status=0
-for name in flags-and-branches interrupts prefix-sequences; do
+for name in flags-and-branches interrupts prefix-sequences undefined-ed; do
     manifest="$Z80PY/examples/conformance/$name.json"
     "$ROOT/target/release/z80-trace" "$manifest" \
         | "$PYTHON" -m z80_python.conformance diff "$manifest" - || status=1

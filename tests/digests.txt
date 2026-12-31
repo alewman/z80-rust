@@ -179,7 +179,7 @@ b1 706349cbbabbf5d5
 b2 3f6976aefe719df1
 b3 89058cb27728aa3f
 b4 23327a2e3c577628
-b5 625e29b63513ac36
+b5 a1efe134f19aabdb
 b6 74a6f0f18129bc16
 b7 41d7b31e56814d81
 b8 ca183e5015e53f85
@@ -200,7 +200,7 @@ c6 75edf05a8a04869b
 c7 4385f87ccefacc36
 c8 e9eb309d93e9829b
 c9 674e39a8b6b17b69
-ca 9ea7074af7180d86
+ca d28f719798c6ff61
 cc 0c02f7d525ebada8
 cd 7a301bb85f74c2b0
 ce d07b84a80a0a6b61
@@ -247,7 +247,7 @@ f8 23cf38b81a87cb6f
 f9 5e19acf959902e83
 fa 2c6d3c5bd712b1bf
 fb 1f6be77cecb623c3
-fc d8a576fd51bfd067
+fc 0ceccc9440237efc
 fe cfbf9cec70bc848f
 ff 7be97075bfea1318
 cb00 8d5b60dd63a87a64
@@ -438,7 +438,7 @@ cbb8 59f879c1a7a3fb87
 cbb9 346f887471007cac
 cbba d8232369ce113c39
 cbbb b3f341fdef4e3494
-cbbc 41227718344b843a
+cbbc 2e9e9edec961dc54
 cbbd 668c495755d2d934
 cbbe 61b7106721bdc044
 cbbf 4ab2e493e6760361
@@ -521,7 +521,7 @@ ed0b 5c35844565630172
 ed0c f68dc4fad8bf73d6
 ed0d 7a4e1ef1bcbfe2d8
 ed0e c49f20f8e30829c0
-ed0f d15c4c92995c5a81
+ed0f 7c6c071c12fd1d52
 ed10 33e00bdca10f7417
 ed11 50856960e963c16c
 ed12 8004384f91d58d06
@@ -593,18 +593,18 @@ ed53 dde6ccb21d9b3197
 ed54 939dae6cf9c8824b
 ed55 e5d179508fa15e98
 ed56 37e3467449ad0549
-ed57 5edd35ec0ba05ecf
+ed57 ee24810102b6841c
 ed58 ec78a23fa5bbd2c2
 ed59 c9e7d3b20f6e955a
 ed5a ea6fc6f49af82be5
-ed5b 98a4c4989a44cd06
+ed5b d9bbfa48b5820cbf
 ed5c d7c6175019d3d9bc
 ed5d 0b0170f487326d84
 ed5e 51f594751b2b48ab
-ed5f 54a082557f453156
+ed5f 1d116cc53bf837e4
 ed60 b15576f84625dcb4
 ed61 2556584054faac40
-ed62 34f122f2f140c082
+ed62 950e4357473b8aea
 ed63 10783c4c0dc370d3
 ed64 9ccb7a900bf240bd
 ed65 8116e6c4a03ec4ac
@@ -620,7 +620,7 @@ ed6e 2e835f647126b4ca
 ed6f 9149c3213ed00e35
 ed70 654251df3766bdc1
 ed71 38d1138d6bc60661
-ed72 e1d918a485708b99
+ed72 6eee8c434a80cb88
 ed73 d82f39057e4d2888
 ed74 9ea6c4d66d5c3107
 ed75 b1f83098cb997c87
@@ -663,7 +663,7 @@ ed99 32913ec20eeb57ad
 ed9a 8470ff553126c203
 ed9b 6c9e3e81c91d7e2f
 ed9c 1c29aa1c1a31cb33
-ed9d 601018fcea49799d
+ed9d ac597987ac144fa6
 ed9e 52835a1847738f59
 ed9f 9203d433f3519560
 eda0 cba7d9ecb4b885ed
@@ -1001,7 +1001,7 @@ ddee 2d8ae25db7605fac
 ddef fe1dae54e9bdacbb
 ddf0 265eeb39547b2fb0
 ddf1 d45a4ae3671f1313
-ddf2 ae6a0866be57c8f0
+ddf2 1fc4ae8321b3f945
 ddf3 e4862227130a3925
 ddf4 aaf60ea1df6dce00
 ddf5 01b2296551cd3493
@@ -1044,7 +1044,7 @@ fd1a 5fd168dc2db94929
 fd1b bf27aea0d19446da
 fd1c 70e48e1f08993b56
 fd1d 24fb4f1e796e2890
-fd1e e5f85e9bba88c1d4
+fd1e f4ffe29d5aa2981c
 fd1f 9badf17ff29d2f69
 fd20 a5fa96aa3ecd2360
 fd21 1ae0aa5ceb7499cf
@@ -1068,7 +1068,7 @@ fd32 a02c29fced3db557
 fd33 7adfcf586b485603
 fd34 046cea5089ee3c05
 fd35 715d58dba8a0431c
-fd36 574bf5b44735a31d
+fd36 34747ac828b78c62
 fd37 8cff3364c2e438d9
 fd38 5d2ac06c91ed6522
 fd39 6309715ae1da9126
@@ -1262,7 +1262,7 @@ fdf7 d5462ceed9a4009c
 fdf8 096b015741d0bc9a
 fdf9 b5d2de9eefe404f9
 fdfa 6bdf70de0b49e5ed
-fdfb 80970a7eeb14c128
+fdfb 35ae72a13ec98a3f
 fdfc 6d0d9ce0aa22e1a0
 fdfe b1ce076b605e336b
 fdff 3f8c641496aaa0be
@@ -1419,7 +1419,7 @@ ddcb95 f1b40421b8ef1dc9
 ddcb96 71814b74e4b11f6e
 ddcb97 73e8e38c82784e60
 ddcb98 1cea1a36bf4e7c7b
-ddcb99 8712bf6e0872157c
+ddcb99 53ac5a1bfa2a64e9
 ddcb9a 576c668a963da698
 ddcb9b 196e1498514a7f49
 ddcb9c bdc35523a28c6514
@@ -1451,7 +1451,7 @@ ddcbb5 0016283e7e707f0d
 ddcbb6 a2efa56343a65ed0
 ddcbb7 b8ca9ecc8dcbbba3
 ddcbb8 8a6e1c1ed1d15ddb
-ddcbb9 097f0f380cc78a99
+ddcbb9 e4df38a26f70890c
 ddcbba c68d209e87ecd521
 ddcbbb 4ae9abbef3980985
 ddcbbc 0ef330f1a5cb6369
@@ -1562,7 +1562,7 @@ fdcb24 9f896b1336672a63
 fdcb25 04ab6b51dacd2848
 fdcb26 4cc7d259b27d5798
 fdcb27 e8bc3f04ef73c95c
-fdcb28 c0fea7ddbd948a5a
+fdcb28 2cc8a5a0ef3fe33b
 fdcb29 7572fb3f0c44b158
 fdcb2a 28da97cce7132faf
 fdcb2b 28de5d1d457b31d4
@@ -1680,7 +1680,7 @@ fdcb9a ca7df7e25c046e9e
 fdcb9b 4b133f38e9f20e39
 fdcb9c 7c1bca949303d628
 fdcb9d edad92bab08560f4
-fdcb9e 019355341cf52163
+fdcb9e ed45a374684e2fef
 fdcb9f fea0910fa558e77a
 fdcba0 76138915b3dd17d2
 fdcba1 190f2b2f3d2ec0e0
@@ -1781,26 +1781,32 @@ fdcbff d4739179c97a58f1
 im0 3a16f9027ada7827
 im1 0b1fa25da74d4bc2
 im2 a286252c5e1b42f3
-nmi 17c4cee36020a3a7
+nmi 6430830583b16bc8
 reset a743411af6762067
 halt d2eda253ae289a38
-runs f8d05b3f26822e30
+runs 213792ccdb9e22e0
 new c9219f85d35968bb
 manifest tests/data/flags-and-branches.json d6e2245f675f8d7d
 manifest tests/data/interrupts.json 16699eee1972edc4
-manifest tests/data/prefix-sequences.json 3f5c133f5aa438a7
+manifest tests/data/prefix-sequences.json cc71a0fa50688c43
+manifest tests/data/undefined-ed.json 0d781012e77abb02
 manifest conformance/interrupts/di-masked-request-survives-until-ei.json 293e275293f8dd04
 manifest conformance/interrupts/ei-defers-acceptance-one-instruction.json f3cd6d643edbff35
 manifest conformance/interrupts/ei-di-leaves-delay-zero.json 49944075f65df60f
 manifest conformance/interrupts/ei-ei-rearms-delay.json e7ea1ab25bf76ba1
+manifest conformance/interrupts/halt-wake-return-address.json 13203b32ea7c2aea
 manifest conformance/interrupts/im0-device-supplied-rst-10h.json 1c892ce55b29af2d
 manifest conformance/interrupts/im1-accept-from-halt.json 9ee703c4564c0323
 manifest conformance/interrupts/im1-accept-while-running.json 93289a8f0425bf8b
+manifest conformance/interrupts/im2-odd-vector-across-page.json a134d1ec3e789410
 manifest conformance/interrupts/im2-vector-table-dispatch.json 62938b862aa01f10
+manifest conformance/interrupts/int-after-ld-a-ir.json 96419d468c2f9224
 manifest conformance/interrupts/nmi-accept-from-halt.json 161edfd78dc3a3ea
 manifest conformance/interrupts/nmi-accept-while-running.json 1a2df55f6f042d6e
+manifest conformance/interrupts/nmi-in-ei-delay-then-nested.json e83924e88715b4d3
 manifest conformance/interrupts/nmi-priority-over-pending-maskable.json cacdc329c0de7a65
 manifest conformance/interrupts/reset-clears-i-r.json 2795d5e31df24fbe
+manifest conformance/interrupts/reset-over-pending-requests.json 5549a58a2c968ed6
 manifest conformance/interrupts/retn-restores-iff1-from-iff2.json 37db1b4ea710b80d
 manifest conformance/host/at-pc.json 07aa0fc62478dcde
 manifest conformance/host/cpm-exit-by-function.json be00a463af7d41be

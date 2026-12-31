@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "name": "halt-wake-return-address",
+  "host": "flat",
+  "memory": [
+    {"address": 0, "data": "fb767600"},
+    {"address": 56, "data": "ed4d"},
+    {"address": 102, "data": "ed45"}
+  ],
+  "initial": {"sp": 65520, "r": 254, "im": 1},
+  "events": [
+    {"at_step": 3, "kind": "int", "vector": 255},
+    {"at_step": 6, "kind": "int", "vector": 255},
+    {"at_step": 8, "kind": "nmi"}
+  ],
+  "stop": {"max_steps": 11, "on_halt": false}
+}

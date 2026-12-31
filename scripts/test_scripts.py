@@ -238,7 +238,7 @@ class Scripts(unittest.TestCase):
         git("commit", "-qm", "one")
         self.assertIn("not at the pin", check()[1])
         pin = git("rev-parse", "--short", "HEAD").strip()
-        script.write_text(text.replace("COMMIT=4eb77a6", f"COMMIT={pin}"))
+        script.write_text(text.replace("COMMIT=ba08ba6", f"COMMIT={pin}"))
         self.assertEqual(check(), (0, ""))
         (source / "__init__.py").write_text("changed = 1\n")
         self.assertIn("has changes", check()[1])

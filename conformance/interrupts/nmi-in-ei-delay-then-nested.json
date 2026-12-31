@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "name": "nmi-in-ei-delay-then-nested",
+  "host": "flat",
+  "memory": [
+    {"address": 0, "data": "fb"},
+    {"address": 102, "data": "37ed45"}
+  ],
+  "initial": {"sp": 65520, "im": 1},
+  "events": [
+    {"at_step": 1, "kind": "nmi"},
+    {"at_step": 3, "kind": "nmi"}
+  ],
+  "stop": {"max_steps": 6, "on_halt": false}
+}

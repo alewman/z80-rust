@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "name": "int-after-ld-a-ir",
+  "host": "flat",
+  "memory": [
+    {"address": 0, "data": "ed57ed5f00ed57"},
+    {"address": 56, "data": "f5f1fbc9"},
+    {"address": 102, "data": "f5"}
+  ],
+  "initial": {"sp": 65520, "im": 1, "i": 169, "iff1": true, "iff2": true},
+  "events": [
+    {"at_step": 1, "kind": "int"},
+    {"at_step": 8, "kind": "int"},
+    {"at_step": 14, "kind": "nmi"}
+  ],
+  "stop": {"max_steps": 16, "on_halt": false}
+}

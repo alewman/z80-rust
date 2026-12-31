@@ -4,7 +4,7 @@
 //! Transcribed from `z80_python/_dispatch.py`. The explicit if-chain shape is
 //! deliberate and mirrors the reference: every opcode is one grep away.
 
-use crate::core::{Bus, Fault, Z80};
+use crate::core::{Bus, Fault, EI_DELAY, Z80};
 
 impl<B: Bus> Z80<B> {
     /// Fetch and execute one instruction, returning its documented T-states.
@@ -12,6 +12,12 @@ impl<B: Bus> Z80<B> {
     /// This is the instruction-only entry point; [`Z80::step`] is the host
     /// entry point that services lifecycle requests first.
     pub fn decode_and_execute(&mut self) -> Result<u32, Fault> {
+        self.ei_delay &= EI_DELAY; // an LD A,I before it is no longer the last instruction
+        self.execute_next()
+    }
+
+    /// [`Z80::decode_and_execute`] for `step`, which has cleared the latch already.
+    pub(crate) fn execute_next(&mut self) -> Result<u32, Fault> {
         self.fetched.clear();
         let opcode = self.fetch_byte();
         if opcode == 0xCB {

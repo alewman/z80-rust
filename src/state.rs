@@ -42,13 +42,15 @@ pub struct CpuState {
     pub reset_pending: bool,
     pub maskable_interrupt_vector: Option<u8>,
     pub non_maskable_interrupt_pending: bool,
+    /// The step that ended here was LD A,I or LD A,R (docs/interrupt-lifecycle.md in z80-python).
+    pub after_ld_a_ir: bool,
 }
 
 /// Field names in `CPUState` declaration order (the order `z80-python` compares them).
 ///
-/// There are 28, by `dataclasses.fields(CPUState)`; the reference's docs said 29 until
-/// z80-python#3.
-pub const FIELD_NAMES: [&str; 28] = [
+/// There are 29, by `dataclasses.fields(CPUState)`. The last, `after_ld_a_ir`, came after the
+/// schema's first release: JSON holds it only where it is true, and absent means false.
+pub const FIELD_NAMES: [&str; 29] = [
     "a",
     "f",
     "b",
@@ -77,6 +79,7 @@ pub const FIELD_NAMES: [&str; 28] = [
     "reset_pending",
     "maskable_interrupt_vector",
     "non_maskable_interrupt_pending",
+    "after_ld_a_ir",
 ];
 
 impl CpuState {
@@ -96,13 +99,18 @@ impl CpuState {
     pub fn write_json(&self, out: &mut String) {
         let _ = write!(
             out,
-            "{{\"a\":{},\"af_alt\":{},\"b\":{},\"bc_alt\":{},\"c\":{},\"d\":{},\"de_alt\":{},\"e\":{},\
+            "{{\"a\":{},\"af_alt\":{},{}\"b\":{},\"bc_alt\":{},\"c\":{},\"d\":{},\"de_alt\":{},\"e\":{},\
              \"ei_delay\":{},\"f\":{},\"h\":{},\"halted\":{},\"hl_alt\":{},\"i\":{},\"iff1\":{},\
              \"iff2\":{},\"im\":{},\"ix\":{},\"iy\":{},\"l\":{},\"maskable_interrupt_vector\":{},\
              \"non_maskable_interrupt_pending\":{},\"pc\":{},\"q\":{},\"r\":{},\"reset_pending\":{},\
              \"sp\":{},\"wz\":{}}}",
             self.a,
             self.af_alt,
+            if self.after_ld_a_ir {
+                "\"after_ld_a_ir\":true,"
+            } else {
+                ""
+            },
             self.b,
             self.bc_alt,
             self.c,

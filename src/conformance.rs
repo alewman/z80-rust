@@ -363,10 +363,14 @@ fn boolean(value: &Value, name: &str) -> Result<bool, String> {
 }
 
 /// Build a `CpuState` from a JSON object holding any subset of its fields
-/// (`partial`), or exactly all 28 of them.
+/// (`partial`), or all 28 required ones and perhaps `after_ld_a_ir`.
 pub fn state_from_json(value: &Value, name: &str, partial: bool) -> Result<CpuState, String> {
     let encoded = object(value, name)?;
-    let required: &[&str] = if partial { &[] } else { &FIELD_NAMES };
+    let required: &[&str] = if partial {
+        &[]
+    } else {
+        &FIELD_NAMES[..FIELD_NAMES.len() - 1]
+    };
     allowed(encoded, name, &FIELD_NAMES, required)?;
     let mut state = CpuState::default();
     for (key, item) in encoded {
@@ -418,6 +422,7 @@ pub fn state_from_json(value: &Value, name: &str, partial: bool) -> Result<CpuSt
             "non_maskable_interrupt_pending" => {
                 state.non_maskable_interrupt_pending = boolean(item, &field)?
             }
+            "after_ld_a_ir" => state.after_ld_a_ir = boolean(item, &field)?,
             _ => unreachable!("allowed() rejected unknown keys"),
         }
     }

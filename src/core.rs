@@ -8,6 +8,13 @@
 
 use crate::flags::Flags;
 
+/// The bits of `ei_delay`, what the instruction before this boundary left behind. `step()`
+/// clears both as the next instruction starts, so neither costs an instruction anything.
+/// EI: no maskable interrupt is accepted here.
+pub(crate) const EI_DELAY: u8 = 1;
+/// LD A,I or LD A,R: a maskable interrupt accepted here leaves P/V 0.
+pub(crate) const AFTER_LD_A_IR: u8 = 2;
+
 /// Which kind of M1 cycle a host's [`Bus::read_m1`] is being told about.
 ///
 /// Every M1 cycle drives the Z80's /M1 pin low (UM0080 p. 6). Only `Fetch`
@@ -141,6 +148,7 @@ pub struct Z80<B: Bus> {
     pub q: u8,
     pub(crate) io_data: u8,
     pub halted: bool,
+    /// What the instruction before this boundary left behind: [`EI_DELAY`], [`AFTER_LD_A_IR`].
     pub(crate) ei_delay: u8,
     pub ei_nmi_iff2_erratum: bool,
     /// Opt-in CMOS behavior: the undocumented OUT (C),0 drives 0xFF instead of 0
@@ -265,7 +273,7 @@ impl<B: Bus> Z80<B> {
     }
 
     pub(crate) fn can_accept_maskable_interrupt(&self) -> bool {
-        self.iff1 && self.ei_delay == 0 && self.pending_maskable_interrupt.is_some()
+        self.iff1 && self.ei_delay & EI_DELAY == 0 && self.pending_maskable_interrupt.is_some()
     }
 
     /// Apply the RESET-visible CPU state while the host holds RESET asserted.
@@ -295,7 +303,7 @@ impl<B: Bus> Z80<B> {
         );
         self.non_maskable_interrupt_pending = false;
         self.halted = false;
-        if self.ei_nmi_iff2_erratum && self.ei_delay > 0 {
+        if self.ei_nmi_iff2_erratum && self.ei_delay & EI_DELAY != 0 {
             // Opt-in NMOS quirk: an NMI landing inside EI's one-instruction
             // delay window resets IFF2 as well as IFF1, instead of IFF2
             // preserving the pre-NMI IFF1 value for a later RETN. See
@@ -305,6 +313,9 @@ impl<B: Bus> Z80<B> {
             self.iff2 = self.iff1;
         }
         self.iff1 = false;
+        // P/V after LD A,I or LD A,R stays as it is: CHOICE, see
+        // docs/interrupt-lifecycle.md in z80-python.
+        self.ei_delay &= EI_DELAY;
         if self.bus.has_read_m1() {
             // The response's first cycle is an M1 fetch at PC whose data the
             // CPU ignores (UM0080 p. 13-14, Figure 10).
@@ -324,7 +335,7 @@ impl<B: Bus> Z80<B> {
             .pending_maskable_interrupt
             .expect("no maskable interrupt is pending");
         debug_assert!(
-            self.iff1 && self.ei_delay == 0,
+            self.iff1 && self.ei_delay & EI_DELAY == 0,
             "maskable interrupts cannot currently be accepted"
         );
         if self.im == 0 && (vector_byte & 0xC7) != 0xC7 {
@@ -335,6 +346,12 @@ impl<B: Bus> Z80<B> {
         self.halted = false;
         self.iff1 = false;
         self.iff2 = false;
+        if self.ei_delay != 0 {
+            // DOC: "If an interrupt occurs during execution of this instruction, the
+            // Parity flag contains a 0" (UM0080 p. 94, LD A,I; p. 95, LD A,R).
+            self.f.set_pv(0);
+            self.ei_delay = 0;
+        }
         if self.bus.has_read_m1() {
             // The acknowledge is one M1 cycle with IORQ instead of MREQ and PC
             // on the address bus, in every mode (UM0080 p. 12-13, Figure 9).

@@ -3,7 +3,7 @@
 //!
 //! Transcribed from `z80_python/_loads.py`.
 
-use crate::core::{Bus, Z80};
+use crate::core::{Bus, AFTER_LD_A_IR, Z80};
 
 impl<B: Bus> Z80<B> {
     /// LD r,r' -- includes the (HL) source and destination forms.
@@ -107,6 +107,8 @@ impl<B: Bus> Z80<B> {
         self.f.set_xy(value);
         self.f.set_s((value >> 7) & 1);
         self.f.set_z(if value == 0 { 1 } else { 0 });
+        // A maskable interrupt accepted before the next instruction clears that PV.
+        self.ei_delay |= AFTER_LD_A_IR;
         self.update_q(true);
         9
     }
@@ -122,6 +124,8 @@ impl<B: Bus> Z80<B> {
         self.f.set_xy(value);
         self.f.set_s((value >> 7) & 1);
         self.f.set_z(if value == 0 { 1 } else { 0 });
+        // A maskable interrupt accepted before the next instruction clears that PV.
+        self.ei_delay |= AFTER_LD_A_IR;
         self.update_q(true);
         9
     }

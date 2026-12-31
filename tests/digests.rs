@@ -109,7 +109,7 @@ fn log_state(cpu: &mut Z80<Host>) {
     log.push(s.non_maskable_interrupt_pending.into());
     let vector = s.maskable_interrupt_vector.map_or(0x100, u16::from);
     log.extend(vector.to_le_bytes());
-    log.extend([0, 0]);
+    log.extend(u16::from(s.after_ld_a_ir).to_le_bytes());
 }
 
 fn words(value: u64) -> [u16; 4] {

@@ -120,7 +120,7 @@ def state_bytes(s: CPUState) -> bytes:
         "<8B9H10B2H", s.a, s.f, s.b, s.c, s.d, s.e, s.h, s.l, s.ix, s.iy, s.sp, s.pc, s.wz,
         s.af_alt, s.bc_alt, s.de_alt, s.hl_alt, s.i, s.r, s.iff1, s.iff2, s.im, s.q, s.halted,
         s.ei_delay, s.reset_pending, s.non_maskable_interrupt_pending,
-        0x100 if vector is None else vector, 0,
+        0x100 if vector is None else vector, s.after_ld_a_ir,
     )  # fmt: skip
 
 

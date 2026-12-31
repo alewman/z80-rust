@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "reset-over-pending-requests",
+  "host": "flat",
+  "memory": [
+    {"address": 0, "data": "37"},
+    {"address": 102, "data": "fb"}
+  ],
+  "initial": {"pc": 32769, "sp": 65520, "iff1": true, "iff2": true, "im": 1, "halted": true, "wz": 4660},
+  "events": [
+    {"at_step": 0, "kind": "int", "vector": 255},
+    {"at_step": 0, "kind": "nmi"},
+    {"at_step": 0, "kind": "reset"},
+    {"at_step": 1, "kind": "reset_clear"},
+    {"at_step": 3, "kind": "reset"},
+    {"at_step": 4, "kind": "int_clear"},
+    {"at_step": 4, "kind": "reset_clear"},
+    {"at_step": 5, "kind": "reset"}
+  ],
+  "stop": {"max_steps": 6, "on_halt": false}
+}
