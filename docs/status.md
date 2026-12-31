@@ -2,7 +2,7 @@
 # Status
 
 Written 2026-12-22 against `main` at `ecf8054` (2026-12-13). This repository is the Rust
-transcription of z80-python. It follows z80-python commit `4eb77a6` (`scripts/fetch_z80python.sh`).
+transcription of z80-python. It follows z80-python commit `ba08ba6` (`scripts/fetch_z80python.sh`).
 
 Every count below is fidelity: this core against the reference, or against the test programs
 the reference passes. The hardware evidence is the reference's, and "matches the Python" is
@@ -40,6 +40,28 @@ The tests as they were caught 33 of 188 such faults. The six missed change nothi
 program can see: a mask or operand whose other bits are dropped, `ED 7F` left to the arm for
 undefined opcodes, which also does nothing, an error's wording, and a default never used.
 
+On 2026-12-31, at `1f2c69b` with the reference at `ba08ba6` (rustc 1.93.1, CPython 3.14.4):
+`scripts/ladder.sh --faults` was green.
+
+| Check | Count |
+| --- | --- |
+| Tests | 49 passed (6 unit, 1 `cmos_out_c_zero`, 12 `digests`, 7 `ld_a_ir_interrupt`, 12 `m1_cycles`, 7 `manifest_text`, 4 `rung1`) |
+| Digests | 1,820, current. 21 of the 1,814 for opcodes and interrupts moved, exactly the 21 in whose cases the reference reports `after_ld_a_ir`; so did `prefix-sequences`; six manifests are new |
+| Rung 1 | 4 of 4 `traces are identical` |
+| Rung 2 | `TOTAL: 1604000 passed, 0 failed, 0 not implemented / 1604000 cases` |
+| Rung 4 | the three programs: `Result: all tests passed.` |
+| Rung 5 | 18 of 18, and the reference's own copies of the 18 |
+| Rung 6 | `1350 agree, 6 expected divergences, 0 unexpected` |
+| Rung 7 | 6,180 forms, every answer identical |
+| Rung 8, new: 60 random programs of 2,000 steps, seed 20270101 | every trace identical; an interrupt fell straight after `LD A,I` or `LD A,R` 3,465 times, 3,457 of them with P/V 1 |
+| Named faults, by `cargo test` alone | 22 of 22 caught, seven of them against the new rule |
+
+Rung 3 was not run. In its place ZEXALL and ZEXDOC were run whole by this core before the change
+(`da6dd83`) and after it, 5,764,169,474 instructions each: state and memory at the start and
+every 50,000,000 instructions, 116 checkpoints a program, are the same files, and both programs
+report no error. That compares the crate with itself, not with the reference, and only at the
+checkpoints.
+
 The runs of 2026-12-22 were made by hand in a fresh checkout on a shared Linux machine (rustc
 1.93.1; the reference at `4eb77a6` under CPython 3.14.4), one at a time. Rung 5's script also
 runs the reference's own copies of the ten interrupt manifests when the reference is checked
@@ -65,7 +87,7 @@ rungs 1, 2, 5, 6 and 7 at this pin on 2026-12-13 with the same results.
 
 ## Upstream and downstream
 
-Upstream: z80-python `main` is `71e886b`, one README commit after the pin `4eb77a6`; nothing
+Upstream: z80-python `main` is `ba08ba6`, the pin; nothing
 is waiting to be transcribed from `main`. z80-python's branch `internal-cycles` is not on its
 `main`; this repository's branch of the same name transcribes it (below).
 
@@ -90,6 +112,7 @@ Downstream, read from each dependent's manifest on 2026-12-22:
 ## Owed
 
 - Rung 3 at the current pin.
+- The dependents' move to a revision with `after_ld_a_ir` ([after-ld-a-ir.md](after-ld-a-ir.md)).
 - Merge `provenance-owed` (after z80-python's branch of the same name), then update
   provenance.md's two open verdicts.
 - `tests/data/README.md` says the copied manifests are from z80-python `cab1598`; that commit
