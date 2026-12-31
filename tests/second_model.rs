@@ -15,8 +15,7 @@
 //! them agree: on every field of `CpuState`, the T-states, and every access in its order.
 //!
 //! What the pages leave open is not judged: the model takes it over from the crate and goes on
-//! ([`Open`]). An `LD A,I` or `LD A,R` with a request waiting, or made just after it, is kept out
-//! of the streams, and so is a run of prefixes without an end.
+//! ([`Open`]). A run of prefixes without an end is kept out of the streams.
 
 use z80_rust::timing::{instruction_timing, AccessKind};
 use z80_rust::{Bus, CpuState, Fault, M1Cycle, Z80};
@@ -161,6 +160,7 @@ struct Model {
     q: u8,
     halted: bool,
     after_ei: bool,
+    after_ir: bool, // LD A,I or LD A,R was the step before
     reset: bool,
     int: Option<u8>,
     nmi: bool,
@@ -194,6 +194,7 @@ impl Model {
             q: 0,
             halted: false,
             after_ei: false,
+            after_ir: false,
             reset: false,
             int: None,
             nmi: false,
@@ -888,6 +889,7 @@ impl Model {
                     self.parity_result(value);
                     self.f.pv = self.iff2;
                     self.r[A] = value;
+                    self.after_ir = true;
                 }
                 4 | 5 => {
                     let at = self.plain_pair(HL);
@@ -991,7 +993,7 @@ impl Model {
             self.pc = 0;
             (self.i, self.refresh, self.im) = (0, 0, 0);
             (self.iff1, self.iff2) = (false, false);
-            (self.halted, self.after_ei) = (false, false);
+            (self.halted, self.after_ei, self.after_ir) = (false, false, false);
             self.open.q = true;
             return Ok(3);
         }
@@ -1002,6 +1004,7 @@ impl Model {
             self.iff2 = self.iff1 && !(self.erratum && self.after_ei);
             self.iff1 = false;
             self.halted = false;
+            self.after_ir = false; // an NMI leaves P/V alone
             self.pc = 0x0066;
             self.open.wz = true;
             self.open.ei_delay = self.after_ei;
@@ -1013,6 +1016,9 @@ impl Model {
             }
             self.int = None;
             (self.iff1, self.iff2, self.halted) = (false, false, false);
+            if std::mem::take(&mut self.after_ir) {
+                self.f.pv = false; // "the Parity flag contains a 0", and so does the F pushed
+            }
             self.special_m1(M1Cycle::Acknowledge, self.pc);
             self.push(self.pc);
             self.open.wz = true;
@@ -1024,6 +1030,7 @@ impl Model {
             return Ok(if self.im == 2 { 19 } else { 13 });
         }
         self.after_ei = false;
+        self.after_ir = false;
         if self.halted {
             self.special_m1(M1Cycle::Halt, self.pc.wrapping_sub(1));
             return Ok(4);
@@ -1038,16 +1045,6 @@ impl Model {
         if self.world.hooked {
             self.world.read_m1(at, kind);
         }
-    }
-
-    /// Whether the next instruction is LD A,I or LD A,R.
-    fn before_ld_a_ir(&self) -> bool {
-        let mut at = self.pc;
-        while matches!(self.world.opcode_at(at), 0xDD | 0xFD) && at.wrapping_sub(self.pc) < 64 {
-            at = at.wrapping_add(1);
-        }
-        let next = self.world.opcode_at(at.wrapping_add(1));
-        self.world.opcode_at(at) == 0xED && matches!(next, 0x57 | 0x5F)
     }
 
     fn state(&self) -> CpuState {
@@ -1079,6 +1076,7 @@ impl Model {
             q: self.q,
             halted: self.halted,
             ei_delay: self.after_ei.into(),
+            after_ld_a_ir: self.after_ir,
             reset_pending: self.reset,
             maskable_interrupt_vector: self.int,
             non_maskable_interrupt_pending: self.nmi,
@@ -1093,6 +1091,7 @@ impl Model {
         (self.iff1, self.iff2, self.q) = (s.iff1, s.iff2, s.q);
         self.other = [s.af_alt, s.bc_alt, s.de_alt, s.hl_alt];
         (self.halted, self.after_ei) = (s.halted, s.ei_delay != 0);
+        self.after_ir = s.after_ld_a_ir;
         self.reset = s.reset_pending;
         self.int = s.maskable_interrupt_vector;
         self.nmi = s.non_maskable_interrupt_pending;
@@ -1326,6 +1325,7 @@ impl Random {
             q: if self.one_in(2) { f } else { 0 }, // the two values the page gives it
             halted: self.one_in(12),
             ei_delay: self.one_in(8).into(),
+            after_ld_a_ir: self.one_in(8),
             reset_pending: false,
             maskable_interrupt_vector: None,
             non_maskable_interrupt_pending: false,
@@ -1375,7 +1375,7 @@ impl Random {
 fn random_programs(seed: u64) {
     let mut rng = Random(seed);
     // Which of the counted things happened: the run must reach what it is for.
-    let mut seen = [0u32; 8];
+    let mut seen = [0u32; 10];
     for which in 0..8 {
         let (hooked, cmos, erratum) = (which & 1 != 0, which & 2 != 0, which & 4 != 0);
         let mut pair = Pair::new(rng.memory(), hooked, cmos, erratum);
@@ -1384,21 +1384,15 @@ fn random_programs(seed: u64) {
             pair.load(&state);
             let program = rng.program(120);
             pair.poke(state.pc, &program);
-            let mut quiet = false; // the step before was LD A,I or LD A,R
             for _ in 0..60 {
                 if pair.model.reset && !rng.one_in(3) {
                     pair.call(Call::ClearReset);
                 }
-                if !quiet && rng.one_in(6) {
+                if rng.one_in(if pair.model.after_ir { 2 } else { 6 }) {
                     for _ in 0..=rng.below(3) {
                         let call = rng.call();
                         pair.call(call);
                     }
-                }
-                quiet = pair.model.before_ld_a_ir();
-                if quiet {
-                    pair.call(Call::ClearInt);
-                    pair.call(Call::ClearNmi);
                 }
                 if rng.one_in(8) {
                     pair.move_to_a_new_cpu();
@@ -1418,6 +1412,8 @@ fn random_programs(seed: u64) {
                     was.reset_pending && (was.halted || was.non_maskable_interrupt_pending),
                     repeated,
                     !went,
+                    taken && was.after_ld_a_ir && was.f & 4 != 0,
+                    nmi && was.after_ld_a_ir && was.f & 4 != 0,
                 ]) {
                     *count += u32::from(happened);
                 }
@@ -1573,23 +1569,13 @@ fn block_instructions_interrupted_between_repeats_and_at_the_wraps() {
                     1 => pair.call(Call::Nmi),
                     _ => {}
                 }
-                quiet_step(&mut pair);
+                pair.step();
                 returned +=
                     u32::from(pair.model.bytes.ends_with(&[0x4D]) && pair.model.pc == state.pc);
             }
         }
     }
     assert!(returned > 500, "{returned}");
-}
-
-/// A step, without a request if it is LD A,I or LD A,R.
-fn quiet_step(pair: &mut Pair) {
-    if pair.model.before_ld_a_ir() {
-        pair.call(Call::ClearInt);
-        pair.call(Call::ClearNmi);
-        pair.step();
-    }
-    pair.step();
 }
 
 /// BC = 0 is 65,536 (UM0080, CPIR): 21 T-states for each but the last, which takes 16.
@@ -1657,6 +1643,24 @@ fn two_host_calls_at_one_moment() {
     }
 }
 
+/// Each flag as the crate's `Flags` reads it out of F, for every F.
+#[test]
+fn the_flags_read_one_by_one() {
+    for byte in 0..=255 {
+        let mut flags = z80_rust::Flags::default();
+        flags.set_byte(byte);
+        let f = F::new(byte);
+        assert_eq!(
+            [flags.s(), flags.z(), flags.y(), flags.h()],
+            [f.s, f.z, f.y, f.h].map(u8::from)
+        );
+        assert_eq!(
+            [flags.x(), flags.pv(), flags.n(), flags.c()],
+            [f.x, f.pv, f.n, f.c].map(u8::from)
+        );
+    }
+}
+
 /// A new processor: every field zero, and both departures from the NMOS part off.
 #[test]
 fn the_defaults_of_a_new_processor() {
@@ -1705,6 +1709,7 @@ fn reset_on_a_used_processor_against_a_new_one() {
         q: 2,
         halted: true,
         ei_delay: 1,
+        after_ld_a_ir: true,
         reset_pending: true,
         maskable_interrupt_vector: Some(20),
         non_maskable_interrupt_pending: true,
@@ -1724,6 +1729,7 @@ fn reset_on_a_used_processor_against_a_new_one() {
         iff2: new.iff2,
         halted: new.halted,
         ei_delay: new.ei_delay,
+        after_ld_a_ir: new.after_ld_a_ir,
         q: after.q,
         ..used
     };

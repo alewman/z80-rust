@@ -111,7 +111,7 @@ and date; [docs/transcription.md](docs/transcription.md) has the detail.
 The scripts need git, curl and Python 3.11 or newer with `venv`.
 
 ```console
-cargo test --release             # 49 tests, seconds, needs nothing else
+cargo test --release             # 61 tests, seconds, needs nothing else
 scripts/fetch_z80python.sh       # the reference at its pinned commit, into external/
 scripts/fetch_test_vectors.sh    # SingleStepTests, about 1.6 GB on disk, into external/
 scripts/rung1.sh && scripts/rung5.sh && scripts/rung7.sh && scripts/rung8.sh && scripts/rung2.sh

@@ -43,6 +43,12 @@ undefined opcodes, which also does nothing, an error's wording, and a default ne
 On 2026-12-31, at `1f2c69b` with the reference at `ba08ba6` (rustc 1.93.1, CPython 3.14.4):
 `scripts/ladder.sh --faults` was green.
 
+The same day `tests/second_model.rs` came: a second, smaller Z80, written from z80-python's
+pages and sharing no code with `src/`, which nothing here changed. It agrees with the crate over
+1,152,000 random steps with host calls, on every state field, T-state and access. `cargo test`:
+61 passed. A list of 200 random faults, drawn before `Flags::y()` had its test, on public
+`e041b44`: 190 caught, 6 do not compile, 4 missed.
+
 | Check | Count |
 | --- | --- |
 | Tests | 49 passed (6 unit, 1 `cmos_out_c_zero`, 12 `digests`, 7 `ld_a_ir_interrupt`, 12 `m1_cycles`, 7 `manifest_text`, 4 `rung1`) |

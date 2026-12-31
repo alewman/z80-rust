@@ -107,7 +107,7 @@ fn every_manifest_the_crate_writes_reads_back_equal() {
 }
 
 fn load(name: &str, memory: &str) -> Result<Vec<MemorySegment>, String> {
-    let dir = folder("segments");
+    let dir = folder(&format!("segments-{name}")); // tests run side by side
     std::fs::write(dir.join("four.bin"), [1, 2, 3, 4]).unwrap();
     let path = dir.join(format!("{name}.json"));
     let text =
