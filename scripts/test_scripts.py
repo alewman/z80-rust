@@ -20,6 +20,7 @@ PYTHON = """case "$*" in
 *check_reference.py) echo "$REFERENCE_PROBLEM"; [ -z "$REFERENCE_PROBLEM" ] ;;
 *timing_reference.py\\ inputs) printf "$FORMS" ;;
 *timing_reference.py\\ answers) cat ;;
+*random_programs.py*) made=$("$3") && [ "$made" = trace ] && echo identical || exit 1 ;;
 *"conformance diff"*) if [ "$(cat)" = trace ]; then echo identical; else echo differs; exit 1; fi ;;
 *) exit 99 ;;
 esac"""
@@ -68,7 +69,7 @@ class Scripts(unittest.TestCase):
         return result.returncode, result.stdout + result.stderr
 
     def test_a_rung_without_its_inputs_says_not_run(self):
-        for number in range(1, 8):
+        for number in range(1, 9):
             with self.subTest(rung=number):
                 status, text = self.run_script(f"rung{number}.sh")
                 self.assertEqual(status, 2, text)
@@ -76,7 +77,8 @@ class Scripts(unittest.TestCase):
 
     def test_a_rung_refuses_a_reference_that_is_not_at_the_pin(self):
         for name, *arguments in (("rung1.sh", self.root, self.python), ("rung5.sh", self.python),
-                                 ("rung7.sh", self.python), ("rung3.sh", "zexall", self.python)):  # fmt: skip
+                                 ("rung7.sh", self.python), ("rung8.sh", self.python),
+                                 ("rung3.sh", "zexall", self.python)):  # fmt: skip
             with self.subTest(name):
                 status, text = self.run_script(name, *arguments, REFERENCE_PROBLEM="another commit")
                 self.assertEqual(status, 2, text)
@@ -93,7 +95,7 @@ class Scripts(unittest.TestCase):
         self.program("target/release/z80-fuse", "exit 0")
         fuse = self.fuse_folder("fuse")
         (self.root / "external" / "z80-python").mkdir(parents=True)
-        names = [f"rung{number}.sh" for number in range(1, 8)]
+        names = [f"rung{number}.sh" for number in range(1, 9)]
 
         def ladder(**environment):
             environment = environment or {"FUSE_TESTS": str(fuse)}
@@ -119,7 +121,8 @@ class Scripts(unittest.TestCase):
             path.write_text(before)
 
     def test_the_lockstep_rungs_pass_and_fail(self):
-        for name, *arguments in (("rung1.sh", self.root, self.python), ("rung5.sh", self.python)):
+        for name, *arguments in (("rung1.sh", self.root, self.python), ("rung5.sh", self.python),
+                                 ("rung8.sh", self.python)):  # fmt: skip
             for body, expected in (("echo trace", 0), ("echo other", 1), ("exit 0", 1),
                                    ("echo trace; kill -9 $$", 1)):  # fmt: skip
                 with self.subTest(name, body=body):
@@ -143,7 +146,7 @@ class Scripts(unittest.TestCase):
                 printf '#!/bin/bash\\nexit 1\\n' > "$folder/$name"; chmod +x "$folder/$name"
             done"""
         rungs = {1: (self.root, self.python), 2: (inputs,), 3: ("zexall", self.python), 4: (inputs,),
-                 5: (self.python,), 6: (inputs,), 7: (self.python,)}  # fmt: skip
+                 5: (self.python,), 6: (inputs,), 7: (self.python,), 8: (self.python,)}  # fmt: skip
         elsewhere = {"CARGO_TARGET_DIR": str(self.root / "elsewhere")}
         for environment in ({}, elsewhere, {"CARGO_BUILD_TARGET": "another-machine"}):
             for number, arguments in rungs.items():

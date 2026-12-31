@@ -5,7 +5,7 @@
 # every step passed.
 #
 #   cargo fmt, clippy, test; scripts/test_scripts.py; make_digests.py and gen_access_timing.py
-#   with --check; rungs 1, 2, 4, 5, 6 and 7. --zex adds rung 3 for ZEXALL and ZEXDOC (hours);
+#   with --check; rungs 1, 2, 4, 5, 6, 7 and 8. --zex adds rung 3 for ZEXALL and ZEXDOC (hours);
 #   --faults adds scripts/seeded_faults.py (minutes).
 #
 # env, by default what the fetch scripts leave in external/ (Z80TEST: in the reference):
@@ -66,6 +66,7 @@ step "rung 4" scripts/rung4.sh "$Z80TEST" || true
 step "rung 5" scripts/rung5.sh "$PYTHON" || true
 step "rung 6" scripts/rung6.sh || true
 step "rung 7" scripts/rung7.sh "$PYTHON" || true
+step "rung 8" scripts/rung8.sh "$PYTHON" || true
 if [ "$FAULTS" = 1 ]; then
     step "seeded faults" python3 -B scripts/seeded_faults.py || true
 fi
