@@ -7,7 +7,9 @@
 
 use std::path::{Path, PathBuf};
 
-use z80_rust::conformance::{load_manifest, write_checkpoint, ConformanceHost, MemorySegment};
+use z80_rust::conformance::{
+    load_manifest, trace_manifest, write_checkpoint, ConformanceHost, MemorySegment, RunError,
+};
 use z80_rust::Z80;
 
 fn folder(name: &str) -> PathBuf {
@@ -86,7 +88,7 @@ fn every_manifest_the_crate_writes_reads_back_equal() {
             }
             let mut manifest = load_manifest(&path).unwrap();
             manifest.events.clear(); // checkpoints refuse them
-            manifest.name += " \u{1F600}\u{FFFF}\u{E9}\"\\\n\u{1}\u{7F}";
+            manifest.name += " \u{1F600}\u{FFFF}\u{E9}\"\n\u{1}\u{7F}";
             let mut cpu = Z80::new(ConformanceHost::new(&manifest));
             cpu.restore_state(&manifest.initial);
             let checkpoint = write_checkpoint(&manifest, &cpu, 7, 9, &dir).unwrap();
@@ -102,4 +104,105 @@ fn every_manifest_the_crate_writes_reads_back_equal() {
         }
     }
     assert!(written > 20);
+}
+
+fn load(name: &str, memory: &str) -> Result<Vec<MemorySegment>, String> {
+    let dir = folder("segments");
+    std::fs::write(dir.join("four.bin"), [1, 2, 3, 4]).unwrap();
+    let path = dir.join(format!("{name}.json"));
+    let text =
+        format!(r#"{{"version":1,"name":"x","memory":[{memory}],"stop":{{"max_steps":9}}}}"#);
+    std::fs::write(&path, text).unwrap();
+    load_manifest(&path).map(|manifest| manifest.memory)
+}
+
+#[test]
+fn hexadecimal_is_what_python_takes() {
+    let data = |text: &str| load("hex", &format!(r#"{{"address":0,"data":"{text}"}}"#));
+    for spaced in ["3cdb0176", "3c db01  76", r" 3C\tDb\n01\r76\f"] {
+        assert_eq!(
+            data(spaced).unwrap()[0].data,
+            [0x3C, 0xDB, 1, 0x76],
+            "{spaced}"
+        );
+    }
+    for refused in [
+        "3",
+        "3 c",
+        "+f",
+        "0x",
+        "\u{E9}",
+        "3\u{E9}",
+        "3c\u{A0}db",
+        " ",
+    ] {
+        assert!(data(refused).is_err(), "{refused:?}");
+    }
+}
+
+#[test]
+fn a_file_segment_lies_inside_its_file() {
+    let part = |keys: &str| {
+        load(
+            "file",
+            &format!(r#"{{"address":0,"file":"four.bin"{keys}}}"#),
+        )
+    };
+    for (keys, wanted) in [
+        ("", &[1, 2, 3, 4][..]),
+        (r#","offset":3"#, &[4]),
+        (r#","offset":1,"length":3"#, &[2, 3, 4]),
+        (r#","length":4"#, &[1, 2, 3, 4]),
+    ] {
+        assert_eq!(part(keys).unwrap()[0].data, wanted, "{keys}");
+    }
+    let kind = "must be non-negative/positive integers";
+    for (keys, message) in [
+        (r#","length":5"#, "run past the end"),
+        (r#","offset":1,"length":4"#, "run past the end"),
+        (r#","offset":9,"length":1"#, "run past the end"),
+        (
+            r#","offset":1,"length":18446744073709551615"#,
+            "run past the end",
+        ),
+        (r#","offset":4"#, kind),
+        (r#","offset":5"#, kind),
+        (r#","length":0"#, kind),
+        (r#","offset":"1""#, kind),
+        (r#","offset":true"#, kind),
+        (r#","offset":-1"#, kind),
+    ] {
+        let error = part(keys).unwrap_err();
+        assert!(error.contains(message), "{keys}: {error}");
+    }
+}
+
+#[test]
+fn a_checkpoint_stays_in_the_folder_it_was_given() {
+    let dir = folder("names").join("in");
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("manifest.json");
+    std::fs::write(&path, text("\"x\"", "1")).unwrap();
+    let mut manifest = load_manifest(&path).unwrap();
+    let cpu = Z80::new(ConformanceHost::new(&manifest));
+    for name in ["../out", "a/b", r"a\b", "/abs"] {
+        manifest.name = name.to_string();
+        let error = write_checkpoint(&manifest, &cpu, 0, 1, &dir).unwrap_err();
+        assert!(error.to_string().contains("path separator"), "{name}");
+    }
+    assert!(!dir.join("../out-000000000000.json").exists());
+    manifest.name = "..".to_string();
+    let written = write_checkpoint(&manifest, &cpu, 0, 1, &dir).unwrap();
+    assert_eq!(written, dir.join("..-000000000000.json"));
+}
+
+/// LD C,9; LD DE,1234h; CALL 5, in memory without a `$`.
+#[test]
+fn a_print_without_an_end_stops_the_run() {
+    let path = folder("no-dollar").join("manifest.json");
+    let text = r#"{"version":1,"name":"x","host":"cpm-minimal","initial":{"pc":256,"sp":61440},
+        "memory":[{"address":256,"data":"0e09113412cd0500"}],"stop":{"max_steps":9}}"#;
+    std::fs::write(&path, text).unwrap();
+    let run = trace_manifest(&load_manifest(&path).unwrap(), |_| Ok(()));
+    assert!(matches!(run, Err(RunError::UnterminatedString(0x1234))));
 }

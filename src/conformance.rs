@@ -147,6 +147,8 @@ pub struct TraceRun {
 pub enum RunError {
     /// `cpm-minimal` saw a BDOS function it does not support.
     UnsupportedBdosFunction(u8),
+    /// BDOS function 9 at this DE found no `$` in the whole 64 KiB.
+    UnterminatedString(u16),
     Io(io::Error),
 }
 
@@ -157,6 +159,12 @@ impl std::fmt::Display for RunError {
                 write!(
                     f,
                     "cpm-minimal: unsupported BDOS function {function} at PC 0x0005"
+                )
+            }
+            RunError::UnterminatedString(start) => {
+                write!(
+                    f,
+                    "cpm-minimal: no \"$\" ends the string of BDOS function 9 at DE 0x{start:04X}"
                 )
             }
             RunError::Io(error) => write!(f, "{error}"),
@@ -192,14 +200,18 @@ pub fn handle_cpm_trap(cpu: &mut Z80<ConformanceHost>) -> Result<bool, RunError>
     if function == 2 {
         cpu.bus.output.push(cpu.e);
     } else if function == 9 {
-        let mut address = (u16::from(cpu.d) << 8) | u16::from(cpu.e);
+        let start = (u16::from(cpu.d) << 8) | u16::from(cpu.e);
+        let mut address = start;
         loop {
             let value = cpu.bus.memory[usize::from(address)];
-            address = address.wrapping_add(1);
             if value == b'$' {
                 break;
             }
             cpu.bus.output.push(value);
+            address = address.wrapping_add(1);
+            if address == start {
+                return Err(RunError::UnterminatedString(start));
+            }
         }
     } else {
         return Err(RunError::UnsupportedBdosFunction(function));
@@ -429,15 +441,22 @@ pub fn state_from_json(value: &Value, name: &str, partial: bool) -> Result<CpuSt
     Ok(state)
 }
 
+/// As Python's `bytes.fromhex`: two digits a byte, with ASCII whitespace allowed between bytes.
 fn hex_bytes(text: &str, name: &str) -> Result<Vec<u8>, String> {
-    let error = || format!("{name} must be a hexadecimal string");
-    if text.len() % 2 != 0 {
-        return Err(error());
+    let mut data = Vec::with_capacity(text.len() / 2);
+    let mut characters = text.chars();
+    while let Some(first) = characters.next() {
+        if matches!(first, ' ' | '\t' | '\n' | '\r' | '\u{B}' | '\u{C}') {
+            continue;
+        }
+        let high = first.to_digit(16);
+        let low = characters.next().and_then(|second| second.to_digit(16));
+        match (high, low) {
+            (Some(high), Some(low)) => data.push((high << 4 | low) as u8),
+            _ => return Err(format!("{name} must be a hexadecimal string")),
+        }
     }
-    (0..text.len())
-        .step_by(2)
-        .map(|index| u8::from_str_radix(&text[index..index + 2], 16).map_err(|_| error()))
-        .collect()
+    Ok(data)
 }
 
 fn segment(item: &Value, index: usize, base_dir: Option<&Path>) -> Result<MemorySegment, String> {
@@ -471,18 +490,21 @@ fn segment(item: &Value, index: usize, base_dir: Option<&Path>) -> Result<Memory
         let data = std::fs::read(&file_path)
             .map_err(|error| format!("{name}.file {}: {error}", file_path.display()))?;
         let offset = item.get("offset").map_or(Some(0), Value::as_u64);
-        let length = item
-            .get("length")
-            .map_or(Some(data.len() as u64 - offset.unwrap_or(0)), Value::as_u64);
-        match (offset, length) {
-            (Some(offset), Some(length)) if length > 0 && offset as usize <= data.len() => {
-                let start = offset as usize;
-                let end = (start + length as usize).min(data.len());
-                data[start..end].to_vec()
-            }
+        let size = data.len() as u64;
+        let length = match item.get("length") {
+            Some(length) => length.as_u64(),
+            None => offset.and_then(|offset| size.checked_sub(offset)),
+        };
+        let (Some(offset), Some(length @ 1..)) = (offset, length) else {
+            return Err(format!(
+                "{name}.offset/length must be non-negative/positive integers"
+            ));
+        };
+        match offset.checked_add(length) {
+            Some(end) if end <= size => data[offset as usize..end as usize].to_vec(),
             _ => {
                 return Err(format!(
-                    "{name}.offset/length must be non-negative/positive integers"
+                    "{name}.offset/length run past the end of {file:?} ({size} bytes)"
                 ))
             }
         }
@@ -658,7 +680,8 @@ pub fn load_manifest(path: &Path) -> Result<Manifest, String> {
 /// single lockstep run proves: each segment starts from the state the
 /// previous segment ended in, so a divergence anywhere is reported by the
 /// segment that contains it. Manifests with `events` are refused, because
-/// their `at_step` values would have to be shifted.
+/// their `at_step` values would have to be shifted; so is a name with a path
+/// separator (`/` or `\`), since the files are named after it.
 pub fn write_checkpoint(
     manifest: &Manifest,
     cpu: &Z80<ConformanceHost>,
@@ -670,6 +693,15 @@ pub fn write_checkpoint(
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             "checkpoints are not supported for manifests with events",
+        ));
+    }
+    if manifest.name.contains(['/', '\\']) {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!(
+                "manifest name {:?} holds a path separator; the files are named after it",
+                manifest.name
+            ),
         ));
     }
     let stem = format!("{}-{:012}", manifest.name, at_step);
