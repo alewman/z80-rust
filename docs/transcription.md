@@ -5,7 +5,7 @@
 > when the README was rewritten for a first-time reader. Nothing below was edited, the table
 > that the "History rewrite" paragraph interrupts included. It is the record of how each rung
 > was certified and at which pin. The current counts, commits and dates are in
-> [status.md](status.md); where they differ from this page, they are right. The two relative
+> [status.md](status.md), and the pin has moved since (`ba08ba6`); where they differ from this page, they are right. The two relative
 > links at "Where the brief is" were re-pointed so they work from this directory.
 
 > **Lineage:** z80-python → **z80-rust** → z80-rust-fast · boards: megadrive-rust, neogeo-rust,

@@ -20,7 +20,7 @@ z80-trace <manifest.json> | python -m z80_python.conformance diff <manifest.json
   Load address 0x0100, SP 0xF000, word 0x00F0 at address 6, the
   `cpm-minimal` host, exactly as `validation/zex.py` sets the machine up.
 - `interrupts/` -- rung 5: ten scenarios of `validation/interrupt_crosscheck.py`,
-  plus three added here, as manifests with `events`. Each
+  plus eight more that z80-python ships too, as manifests with `events`. Each of the ten
   keeps the cross-check's default initial state (SP 0xFFF0, IFF1 = IFF2 = 1,
   IM 1) unless the scenario overrides it, and `max_steps` is the exact number
   of `step()` calls the Python side of the cross-check makes, so the last

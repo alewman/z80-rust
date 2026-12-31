@@ -40,6 +40,8 @@ jobs:
         run: scripts/rung5.sh external/z80-python/.venv/bin/python
       - name: "rung 7: access timing"
         run: scripts/rung7.sh external/z80-python/.venv/bin/python
+      - name: "rung 8: random programs, interrupts at every step"
+        run: scripts/rung8.sh external/z80-python/.venv/bin/python
 
   rung2:
     name: "rung 2: SingleStepTests 1,604,000 cases"
